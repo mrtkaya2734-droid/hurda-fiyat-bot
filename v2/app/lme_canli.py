@@ -121,16 +121,21 @@ def aralik_saniye(an=None):
     """Bir sonraki istek için beklenecek süre; hak bittiyse None."""
     an = an or datetime.now(timezone.utc)
 
+    sifirlandi = False
     if _DURUM["ay_sifirlanma"]:
         bitis = datetime.fromtimestamp(_DURUM["ay_sifirlanma"], tz=timezone.utc)
         if bitis <= an:
+            # Kota yenilendi: eski ayın "kalan hak" değeri artık geçersiz.
+            # (Eskiden Kasım'dan kalan ≤5 hak Aralık'ta da kullanılıyor ve
+            # "hak bitti" denip hiç istek atılmıyordu; veri 30.11'de dondu.)
             bitis = _ay_sonu(an)
+            sifirlandi = True
     else:
         bitis = _ay_sonu(an)
 
     kalan = _DURUM["aylik_kalan"]
-    if kalan is None:
-        kalan = int(os.getenv("METALCHARTS_AYLIK_LIMIT", VARSAYILAN_AYLIK_LIMIT))
+    if kalan is None or sifirlandi:
+        kalan = _DURUM["aylik_limit"] or int(os.getenv("METALCHARTS_AYLIK_LIMIT", VARSAYILAN_AYLIK_LIMIT))
 
     kullanilabilir = kalan - GUVENLIK_PAYI
     if kullanilabilir <= 0:
@@ -222,7 +227,8 @@ def _kota_oku(cevap):
     if kalan is not None:
         _DURUM["aylik_kalan"] = kalan
     if sifir is not None:
-        _DURUM["ay_sifirlanma"] = float(sifir)
+        # Bazı servisler sıfırlanma anını değil kalan saniyeyi yazar.
+        _DURUM["ay_sifirlanma"] = float(sifir) if sifir > 1_000_000_000 else time.time() + sifir
 
 
 def _kalici_yukle():

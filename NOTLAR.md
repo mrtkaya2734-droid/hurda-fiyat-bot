@@ -459,3 +459,22 @@ başarısız istek yok):
 - Yapılacak: kota yenilenmesini düzelt; resmî fiyattan eski gün içi veriyi
   gösterme; resmî kaynakta önce Westmetall, sonra lme.com (her zaman 403
   veren istek önce denenmesin).
+
+Sonuç (yerelde; işlev testi 26/26, CSP ihlali / JS hatası yok):
+- MetalCharts kotası: ay dönünce kalan hak aylık limitten hesaplanıyor
+  (Kasım'dan kalan 3 hakla 1 Aralık sonrası ~117 dk aralıkla istek; ay
+  içinde gerçekten bitmişse istek yok). Sıfırlanma başlığı "kalan saniye"
+  gelirse de doğru okunuyor.
+- /lme: gün içi veri resmî fiyattan eski günse gösterilmiyor (30.11 veri,
+  01.12 resmî fiyatın yanında gizlendi; bugünkü veri gösteriliyor).
+- Resmî fiyat önce Westmetall'den, lme.com yedek.
+- Tasarım:
+  - LME tablosu: alış = satış olduğunda yinelenen sütunlar gizleniyor
+    ("Nakit $", "3 Ay $"); gün içi veri yoksa boş "Canlı $" sütunu gizli;
+    430 px altı telefonlarda Metal / 3 Ay $ / 3 Ay TL/Ton sığıyor.
+  - Mobilde LME başlığı: kaynak bilgisi başlığın altında, tam genişlikte
+    (eskiden 140 px sütunda 7 satıra yayılıyordu).
+  - Mobilde 9-10 px etiketler 10,5-11 px.
+  - Reklam görsellerinin açıklama metni: başlık yoksa "Reklam: alan adı"
+    (alt metinsiz görsel 6 -> 0).
+- Not: Cansan'ın 03.12.2026 tarihi Bimel'in yayınladığı yürürlük tarihi.
