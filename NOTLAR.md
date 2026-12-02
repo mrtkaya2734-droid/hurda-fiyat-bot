@@ -367,3 +367,19 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
 - Zararlı kalem adı (<img onerror>) düz metin göründü, çalışmadı. Kaçış
   unutulmuş gibi sayfaya doğrudan sokulan onerror ve svg onload da CSP ile
   engellendi.
+
+## 2026-12-02 — PR #51 canlıda (main `b4e04a1`)
+
+- Yeni sürüm 18:59'da canlıda (robots.txt'de /admin satırı yok).
+- Canlı kontroller 18/18 geçti: sıkı CSP (7 <script> etiketinin hepsi
+  anahtarlı), güvenlik başlıkları, UptimeRobot HEAD 200, Googlebot ve
+  WhatsApp 200, curl 403, /prices betik 403 / sitenin sayfasından 200,
+  /system-status girişsiz 401, /docs /redoc /openapi.json 404, robots.txt
+  hassas yolları listelemiyor ve /prices açık, 12 firma güncel.
+- Gerçek Chrome ile canlı site: tüm firmalar, Tailwind stilleri, Fiyat Gör ve
+  seçim çalışıyor; CSP ihlali ve konsol hatası yok.
+- UptimeRobot var, aralık 5 dakika (kullanıcı teyidi); Render'ın 15 dakikalık
+  uyku eşiğinin altında.
+- Admin sayfaları canlıda kullanıcı tarafından kontrol edilmeli (yerelde
+  CSP ihlali olmadan çalıştı).
+- **Geri dönüş noktası:** `4ae7436` (PR #51 öncesi main).
