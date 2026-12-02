@@ -85,17 +85,26 @@ bellek.arena_sinirla(2)
 # =========================================================
 
 ADMIN_USER = os.getenv("ADMIN_USER", "admin")
-ADMIN_PASS = os.getenv("ADMIN_PASS", "hurda123")
+
+# Kodda sabit şifre yok (depo herkese açık). Öncelik: admin panelinden
+# belirlenen şifre (data.json "admin_auth"), sonra ADMIN_PASS. İkisi de yoksa
+# her açılışta tahmin edilemez bir geçici şifre üretilir ve yalnızca sunucu
+# kayıtlarına (Render logları) yazılır; panel kilitli kalmaz.
+ADMIN_PASS = os.getenv("ADMIN_PASS", "").strip()
+ADMIN_SIFRE_GECICI = not ADMIN_PASS
+
+if ADMIN_SIFRE_GECICI:
+    ADMIN_PASS = secrets.token_urlsafe(18)
+    print(
+        "UYARI: ADMIN_PASS tanımlı değil. Admin panelinden şifre belirlenmediyse "
+        f"bu açılış için geçici şifre: {ADMIN_PASS} (kullanıcı: {ADMIN_USER}). "
+        "Her açılışta değişir; Render'da ADMIN_PASS tanımlayın ya da panelden "
+        "şifre belirleyin. Panelden şifre belirlendiyse bu şifre geçersizdir."
+    )
 
 STALE_MINUTES = 1440
 
 security = HTTPBasic()
-
-if ADMIN_PASS == "hurda123":
-    print(
-        "UYARI: ADMIN_PASS ortam değişkeni tanımlı değil, "
-        "varsayılan admin şifresi kullanılıyor!"
-    )
 
 
 # =========================================================
@@ -7030,9 +7039,13 @@ def admin_panel(
     sifre_kaynagi = (
         "Panelden belirlendi"
         if (data.get("admin_auth") or {}).get("hash")
-        else ("VARSAYILAN (değiştirin!)" if ADMIN_PASS == "hurda123" else "Ortam değişkeni")
+        else (
+            "GEÇİCİ (her açılışta değişir; şifre belirleyin!)"
+            if ADMIN_SIFRE_GECICI
+            else "Ortam değişkeni"
+        )
     )
-    sifre_renk = "text-red-600" if sifre_kaynagi.startswith("VARSAYILAN") else "text-slate-900"
+    sifre_renk = "text-red-600" if sifre_kaynagi.startswith("GEÇİCİ") else "text-slate-900"
     guncelleme_durumu = "ÇALIŞIYOR" if _GUNCELLEME_KILIDI.locked() else "BEKLİYOR"
     supabase_durumu = (
         ("SENKRON" if storage_module._SUPABASE_DATA_SYNCED else "BEKLİYOR (yeniden denenecek)")
