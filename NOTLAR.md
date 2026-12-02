@@ -348,3 +348,22 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
   5. Render ücretsiz plan uykusu: doğru; uygulamada kendini uyanık tutma yok,
      dış tetikleyiciye (UptimeRobot) bağlı. Güvenlik katmanı UptimeRobot'u
      engellemiyor.
+
+Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
+- robots.txt: /admin ve /system-status satırları kaldırıldı; /prices,
+  /currency, /lme yeniden açık (Google sayfayı fiyatlarla görebilir);
+  /history, /compare, /today-changes, /push/ kapalı kalıyor.
+- /system-status: girişsiz 401, admin ile 200.
+- CSP: HTML sayfalarda her yanıta özel nonce, tüm <script> etiketlerine
+  ekleniyor (ana sayfa 7, admin 5 etiket); default-src 'self', script-src
+  nonce + strict-dynamic, connect-src 'self', frame-src 'none'. JSON ve
+  sw.js'de yalnızca temel CSP (servis çalışanı bozulmasın).
+- Admin'deki 7 satır içi onay (6 form, 1 düğme) data-onay'a çevrildi; ortak
+  admin betiği onay penceresini açıyor. Kalan satır içi işleyici: 0.
+- Gerçek Chromium: ana sayfa (tüm firmalar, Tailwind stilleri, Fiyat Gör,
+  seçim, tema düğmesi) ve admin (giriş, panel, yedekler, firma düzenleme,
+  değişim tanısı) CSP ihlali olmadan çalışıyor; onay penceresi açılıyor,
+  iptalde işlem yapılmıyor.
+- Zararlı kalem adı (<img onerror>) düz metin göründü, çalışmadı. Kaçış
+  unutulmuş gibi sayfaya doğrudan sokulan onerror ve svg onload da CSP ile
+  engellendi.
