@@ -2404,6 +2404,10 @@ def firma_sonucunu_isle(
 
 _GUNCELLEME_KILIDI = threading.Lock()
 
+# Bildirim gönderimi fiyat güncelleme kilidinden ayrı çalışır; aynı anda yalnızca
+# bir gönderim turu olur (üst üste binmesin).
+_PUSH_KILIDI = threading.Lock()
+
 
 def firma_hata_isle(data, firma_id, mesaj):
     """Firma durumunu 'hata' yapar ve son hatayı/hata geçmişini (en fazla 10) saklar."""
@@ -2634,10 +2638,10 @@ def _verileri_guncelle_calistir():
 
     GUNCEL_VERILER = []
 
-    try:
-        push_alarmlarini_kontrol()
-    except Exception as exc:
-        print(f"PUSH KONTROL HATASI: {type(exc).__name__}: {exc}")
+    # Bildirim gönderimi fiyat güncelleme kilidini (ve bu turu) BLOKLAMAZ:
+    # ayrı bir iş parçacığında, kendi kilidiyle çalışır. Böylece cevap vermeyen
+    # bir abonelik adresi fiyat güncellemesini geciktiremez.
+    push_alarmlarini_baslat()
 
     # Tarama sırasında oluşan geçici nesneleri temizle ve boşalan belleği
     # işletim sistemine geri ver (aksi halde RSS turdan tura birikiyor).
@@ -3325,10 +3329,14 @@ async def lifespan(app):
 
     if AUTO_UPDATE_ENABLED:
         print(
-            "İlk fiyat güncellemesi başlıyor..."
+            "İlk fiyat güncellemesi başlıyor (arka planda)..."
         )
 
-        verileri_guncelle()
+        # İlk tur arka planda: ziyaretçiler ve sağlık kontrolü beklemeden
+        # yanıt alır; yavaş bir kaynak açılışı kilitlemez.
+        threading.Thread(
+            target=verileri_guncelle, name="ilk-fiyat-turu", daemon=True
+        ).start()
 
         scheduler.add_job(
             verileri_guncelle,
@@ -3858,6 +3866,36 @@ PUSH_KONU = os.getenv("VAPID_SUBJECT", "mailto:admin@hurda.local")
 PUSH_MAX_ABONE = 2000
 PUSH_MAX_ALARM = 30
 
+# Abonelik adresi yalnızca gerçek tarayıcı bildirim servislerine ait olabilir.
+# Böylece sunucu, saldırganın verdiği rastgele adrese istek atmaz (SSRF) ve
+# cevap vermeyen adreslerle gönderim döngüsü kilitlenemez.
+PUSH_SERVIS_HOSTLARI = (
+    "fcm.googleapis.com",
+    "android.googleapis.com",
+    ".push.services.mozilla.com",
+    ".push.apple.com",
+    ".notify.windows.com",
+    ".push.microsoft.com",
+    ".wns.windows.com",
+)
+
+# Art arda bu kadar başarısız gönderimden sonra abonelik düşürülür.
+PUSH_HATA_SINIRI = 8
+
+
+def _push_endpoint_gecerli(endpoint: str) -> bool:
+    try:
+        ayrist = urllib.parse.urlparse(endpoint)
+    except ValueError:
+        return False
+    if ayrist.scheme != "https" or not ayrist.hostname:
+        return False
+    host = ayrist.hostname.casefold()
+    return any(
+        host == izin or (izin.startswith(".") and host.endswith(izin))
+        for izin in PUSH_SERVIS_HOSTLARI
+    )
+
 
 def push_vapid_anahtari(data):
     push = data.setdefault("push", {})
@@ -3902,8 +3940,30 @@ def push_alarmlarini_temizle(alarmlar, eskiler=None):
     return temiz
 
 
+def push_alarmlarini_baslat():
+    """Bildirim gönderimini ayrı iş parçacığında başlatır (çağrıyı bloklamaz)."""
+    if not _PUSH_KILIDI.acquire(blocking=False):
+        # Önceki gönderim turu hâlâ sürüyor: yenisini başlatma.
+        return
+
+    def _calistir():
+        try:
+            push_alarmlarini_kontrol()
+        except Exception as exc:
+            print(f"PUSH KONTROL HATASI: {type(exc).__name__}: {exc}")
+        finally:
+            _PUSH_KILIDI.release()
+
+    threading.Thread(target=_calistir, name="push-alarm", daemon=True).start()
+
+
+# Bir gönderim turu en fazla bu kadar sürer; sonra kalanlar bir sonraki tura.
+PUSH_TUR_SURESI = 90
+
+
 def push_alarmlarini_kontrol():
     """Her fiyat turundan sonra: koşulu sağlanan alarmlara bildirim gönderir."""
+    bitis = time.time() + PUSH_TUR_SURESI
     data = load_data()
     push = data.get("push") or {}
     abonelikler = push.get("abonelikler") or {}
@@ -3929,6 +3989,8 @@ def push_alarmlarini_kontrol():
     gecersiz = []
 
     for endpoint, kayit in list(abonelikler.items()):
+        if time.time() > bitis:
+            break  # Süre doldu: kalan abonelikler bir sonraki turda.
         for alarm in kayit.get("alarmlar", []):
             bulunan = fiyatlar.get(
                 (alarm["firma_id"].casefold(), alarm["kalem"].casefold())
@@ -3963,7 +4025,7 @@ def push_alarmlarini_kontrol():
                     )
                 except Exception as exc:
                     print(f"PUSH HATASI: {type(exc).__name__}: {exc}")
-                    continue
+                    basarili, abone_gecersiz = False, False
 
                 if abone_gecersiz:
                     gecersiz.append(endpoint)
@@ -3971,7 +4033,16 @@ def push_alarmlarini_kontrol():
 
                 if basarili:
                     alarm["fired"] = True
+                    kayit["hata"] = 0
                     degisti = True
+                else:
+                    # Art arda başarısızlık: yanıtsız adres bir süre sonra düşer.
+                    # Bu tur bu adrese daha fazla denenmez.
+                    kayit["hata"] = int(kayit.get("hata", 0)) + 1
+                    if kayit["hata"] >= PUSH_HATA_SINIRI:
+                        gecersiz.append(endpoint)
+                    degisti = True
+                    break
 
             elif not tetik and alarm.get("fired"):
                 # Fiyat koşuldan çıktı: alarm yeniden kurulur.
@@ -4059,7 +4130,7 @@ async def push_subscribe(request: Request):
         raise HTTPException(status_code=400, detail="Geçersiz abonelik.")
 
     if (
-        not endpoint.startswith("https://")
+        not _push_endpoint_gecerli(endpoint)
         or len(endpoint) > 700
         or len(p256dh) > 200
         or len(auth) > 100
