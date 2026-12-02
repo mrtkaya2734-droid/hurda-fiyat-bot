@@ -3455,6 +3455,81 @@ class HeadAsGetMiddleware:
 app.add_middleware(HeadAsGetMiddleware)
 
 
+# İstek gövdesi için üst sınır (ASGI düzeyinde). Content-Length başlığı olmasa
+# da (parçalı/chunked gönderim) baytları sayar; sınır aşılınca gövdenin tamamı
+# belleğe okunmadan 413 döner. Böylece belleği doldurmaya yönelik dev istekler
+# engellenir. /admin yolları için daha yüksek sınır (reklam görseli yükleme).
+GOVDE_SINIRI = 64 * 1024
+ADMIN_GOVDE_SINIRI = 15 * 1024 * 1024
+
+
+class GovdeSiniriMiddleware:
+    def __init__(self, app, varsayilan=GOVDE_SINIRI, admin=ADMIN_GOVDE_SINIRI):
+        self.app = app
+        self.varsayilan = varsayilan
+        self.admin = admin
+
+    async def _cok_buyuk(self, send, kod=413, mesaj="İstek çok büyük."):
+        govde = json.dumps({"detail": mesaj}).encode("utf-8")
+        await send({
+            "type": "http.response.start",
+            "status": kod,
+            "headers": [
+                (b"content-type", b"application/json; charset=utf-8"),
+                (b"content-length", str(len(govde)).encode()),
+                (b"x-content-type-options", b"nosniff"),
+            ],
+        })
+        await send({"type": "http.response.body", "body": govde})
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] in ("GET", "HEAD", "OPTIONS"):
+            await self.app(scope, receive, send)
+            return
+
+        yol = scope.get("path", "")
+        sinir = self.admin if yol.startswith("/admin") else self.varsayilan
+
+        basliklar = dict(scope.get("headers") or [])
+        cl = basliklar.get(b"content-length")
+        if cl is not None:
+            try:
+                if int(cl) > sinir:
+                    await self._cok_buyuk(send)
+                    return
+            except ValueError:
+                await self._cok_buyuk(send, 400, "Geçersiz istek.")
+                return
+
+        durum = {"toplam": 0, "asildi": False, "gonderildi": False}
+
+        async def sinirli_receive():
+            if durum["asildi"]:
+                return {"type": "http.request", "body": b"", "more_body": False}
+            mesaj = await receive()
+            if mesaj.get("type") == "http.request":
+                durum["toplam"] += len(mesaj.get("body", b"") or b"")
+                if durum["toplam"] > sinir:
+                    durum["asildi"] = True
+                    return {"type": "http.request", "body": b"", "more_body": False}
+            return mesaj
+
+        async def sinirli_send(mesaj):
+            if durum["asildi"]:
+                return  # Sınır aşıldı: uygulamanın yanıtını yut, 413 göndereceğiz.
+            durum["gonderildi"] = True
+            await send(mesaj)
+
+        try:
+            await self.app(scope, sinirli_receive, sinirli_send)
+        finally:
+            if durum["asildi"] and not durum["gonderildi"]:
+                await self._cok_buyuk(send)
+
+
+app.add_middleware(GovdeSiniriMiddleware)
+
+
 # =========================================================
 # STATİK DOSYALAR
 # =========================================================
@@ -4898,9 +4973,8 @@ HIZ_SINIRI = {"veri": 120, "sayfa": 60}
 _hiz_sayac = {}
 _hiz_kilit = threading.Lock()
 
-# İstek gövdesi sınırı (belleği doldurmaya yönelik dev istekler).
-ADMIN_GOVDE_SINIRI = 15 * 1024 * 1024  # reklam görseli yükleme
-GOVDE_SINIRI = 64 * 1024
+# İstek gövdesi sınırı GovdeSiniriMiddleware (ASGI düzeyi) tarafından uygulanır;
+# parçalı/chunked gönderimde de geçerlidir. Sabitler orada tanımlıdır.
 
 
 def _hiz_asildi_mi(ip, grup):
@@ -4960,13 +5034,7 @@ async def guvenlik_katmani(request: Request, call_next):
     veri = yol.startswith(VERI_YOLLARI)
     ana_sayfa = yol == "/"
 
-    # Belleği doldurmaya yönelik dev istekler.
-    try:
-        boyut = int(request.headers.get("content-length") or 0)
-    except ValueError:
-        boyut = 0
-    if boyut > (ADMIN_GOVDE_SINIRI if admin else GOVDE_SINIRI):
-        return _guvenlik_cevabi(413, "İstek çok büyük.")
+    # (İstek gövdesi boyut sınırı artık GovdeSiniriMiddleware'de, ASGI düzeyinde.)
 
     # Admin işlemleri başka bir siteden tetiklenemez.
     if admin and yontem not in ("GET", "HEAD") and _baska_siteden_mi(request):
