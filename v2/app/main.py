@@ -1112,14 +1112,17 @@ def _lme_verilerini_cek_asil():
         if gecen < 900:
             return _LME_CACHE
 
+    # Önce Westmetall: LME resmî fiyatlarını LME'nin ücretsiz sayfasıyla aynı
+    # tarihte yayınlıyor. lme.com'un servisi Cloudflare doğrulamasıyla (403)
+    # korunuyor; yalnızca yedek olarak denenir.
     try:
-        fiyatlar, tarih = _lme_api_verilerini_cek()
-        kaynak = "LME Official Prices · day-delayed API"
+        fiyatlar, tarih = _westmetall_lme_verilerini_cek()
+        kaynak = "Westmetall · Official LME Prices"
 
     except Exception as exc:
         try:
-            fiyatlar, tarih = _westmetall_lme_verilerini_cek()
-            kaynak = "Westmetall · Official LME Prices"
+            fiyatlar, tarih = _lme_api_verilerini_cek()
+            kaynak = "LME Official Prices · day-delayed API"
         except Exception as yedek_exc:
             print(
                 "LME HATASI: "
@@ -2080,17 +2083,22 @@ def ad_html(ad):
     if not image_url:
         return ""
 
+    # Banner başlığı boşsa görselin açıklaması bağlantının alan adı olur
+    # (ekran okuyucular ve arama motorları için boş alt metin kalmasın).
+    alan = urllib.parse.urlparse(ad.get("target_url") or "").hostname or ""
+    aciklama = title or esc("Reklam" + (": " + alan.removeprefix("www.") if alan else ""))
+
     return f"""
     <a
         href="{target_url or '#'}"
         target="_blank"
         rel="noopener noreferrer"
-        title="{title}"
+        title="{aciklama}"
         class="block w-full"
     >
         <img
             src="{image_url}"
-            alt="{title}"
+            alt="{aciklama}"
             loading="lazy"
             class="block w-full h-auto object-contain rounded-2xl shadow-sm"
         >
@@ -8978,6 +8986,17 @@ def lme_fiyatlari():
         sonuc = lme_verilerini_cek()
         canli = lme_canli.ozet()
 
+        # Gün içi veri resmî fiyattan eskiyse gösterilmez (01.12 resmî
+        # fiyatın yanında 30.11 "canlı" veri görünüyordu).
+        if canli:
+            try:
+                canli_gun = datetime.strptime(canli["cekilme"][:10], "%d.%m.%Y").date()
+                resmi_gun = datetime.strptime(str(sonuc.get("tarih") or "")[:10], "%d.%m.%Y").date()
+                if canli_gun < resmi_gun:
+                    canli = None
+            except (KeyError, TypeError, ValueError):
+                pass
+
         if canli:
             # Ön yüz satırları Türkçe adla eşleştirir.
             canli = dict(canli)
@@ -10142,6 +10161,29 @@ body {
    3 REKLAM | 10 FABRİKA | 3 REKLAM
    HTML yapısı korunur; JS veri/render mantığına dokunulmaz.
    ===================================================== */
+/* LME tablosu: resmî fiyatta alış = satış ise yinelenen sütunlar gizlenir;
+   gün içi veri yoksa boş "Canlı $" sütunu gizlenir. */
+.lme-tablo.lme-tek-fiyat th:nth-child(3), .lme-tablo.lme-tek-fiyat td:nth-child(3),
+.lme-tablo.lme-tek-fiyat th:nth-child(5), .lme-tablo.lme-tek-fiyat td:nth-child(5),
+.lme-tablo.lme-canli-yok th:nth-child(6), .lme-tablo.lme-canli-yok td:nth-child(6) { display: none; }
+.lme-tablo.lme-tek-fiyat { min-width: 0 !important; }
+
+@media (max-width: 639px) {
+    /* LME başlığı: kaynak bilgisi başlığın altına, tam genişliğe. */
+    #lmeToggle { flex-wrap: wrap; }
+    #lmeInfo { max-width: none !important; width: 100%; text-align: left !important; font-size: 11px !important; }
+    #lmeAltBaslik { font-size: 11px !important; }
+    .lme-tablo.lme-tek-fiyat th, .lme-tablo.lme-tek-fiyat td { padding-left: 8px !important; padding-right: 8px !important; font-size: 12.5px; }
+}
+
+@media (max-width: 429px) {
+    /* Dar telefonlarda en önemli sütunlar sığsın: Metal, 3 Ay $, 3 Ay TL/Ton. */
+    .lme-tablo.lme-tek-fiyat th:nth-child(2), .lme-tablo.lme-tek-fiyat td:nth-child(2) { display: none; }
+    /* Mobilde çok küçük etiketler biraz büyür (okunabilirlik). */
+    .text-\\[9px\\] { font-size: 10.5px !important; }
+    .text-\\[10px\\] { font-size: 11px !important; }
+}
+
 .market-design #calculatorSidePanel > #calculatorPanel {
     margin-top: 0 !important;
     border-top: 0 !important;
@@ -11633,7 +11675,7 @@ id="lmeGrid"
 class="w-full overflow-x-auto rounded-xl border border-slate-200"
 >
 
-<table class="w-full min-w-[720px] border-collapse text-sm">
+<table class="lme-tablo w-full min-w-[720px] border-collapse text-sm">
 <thead class="bg-slate-50 border-b border-slate-200">
 <tr>
 <th class="px-3 sm:px-4 py-3 text-left text-[10px] sm:text-[11px] uppercase tracking-wide font-black text-slate-500">
@@ -12732,6 +12774,29 @@ async function lmeFiyatlariniGetir() {
                 );
             }
         );
+
+        // Resmî fiyat (Westmetall) tek uzlaşma değeri verir: alış = satış.
+        // O zaman yinelenen satış sütunlarını gizle, başlıkları sadeleştir;
+        // gün içi veri hiç yoksa boş "Canlı $" sütununu da gizle. Tablo
+        // daralır, mobilde 3 Ay ve TL/Ton sütunları ekrana sığar.
+        (function() {
+            const tablo = tableBody.closest("table");
+            if (!tablo) return;
+            const satirlar = Array.isArray(result.veriler) ? result.veriler : [];
+            const ayni = function(a, b) { return a === null || a === undefined || b === null || b === undefined || Number(a) === Number(b); };
+            const tekFiyat = satirlar.length > 0 && satirlar.every(function(v) {
+                return ayni(v.cash_bid, v.cash_ask) && ayni(v.three_month_bid, v.three_month_ask);
+            });
+            const canliYok = !Object.keys(canli || {}).length;
+            tablo.classList.toggle("lme-tek-fiyat", tekFiyat);
+            tablo.classList.toggle("lme-canli-yok", canliYok);
+            const basliklar = tablo.querySelectorAll("thead th");
+            if (basliklar.length >= 5) {
+                basliklar[1].textContent = tekFiyat ? "Nakit $" : "Alış (Nakit) $";
+                basliklar[3].textContent = tekFiyat ? "3 Ay $" : "3 Ay Alış $";
+            }
+        })();
+
         info.textContent =
             "Kaynak: "
             + (
