@@ -324,3 +324,27 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
   "HTTP 403 ... aktarım servisi" bildirimleri, yeni "fiyatları değişti"
   bildirimi yok.
 - **Geri dönüş noktası:** `f61df9a` (PR #50 öncesi main).
+
+## 2026-12-02 — Firma kontrolü ve güvenlik değerlendirmesi (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `4ae7436` (main).
+- 12 firmanın hepsi kaynağıyla birebir aynı (fiyat, tarih, kalem sayısı).
+- Dış değerlendirmedeki maddeler:
+  1. robots.txt `/admin` ve `/system-status`'u listeliyor: doğru. `/admin`
+     zaten şifreli; `/system-status` herkese açıktı (firma/kalem/bildirim
+     sayıları). İki satır kaldırılıyor, `/system-status` admin girişi istiyor.
+  2. Bot engeli kimliğe bakıyor: kısmen. Kimliğe ek olarak "sitenin kendi
+     sayfasından mı" kontrolü ve adres başı hız sınırı var. Daha güçlüsü
+     (Cloudflare Bot Management/Turnstile) kendi alan adını Cloudflare'e
+     bağlamayı gerektirir; sunucuya taşınırken önerilir.
+  3. Ana sayfa botlara kapalı: yanlış (Google, WhatsApp, Telegram 200 alıyor;
+     önizleme etiketleri var). Ancak PR #49'da robots.txt'ye eklenen
+     `/prices`, `/currency`, `/lme` Google'ın sayfayı fiyatlarla görmesini
+     engelliyordu (fiyatlar sayfaya sonradan /prices'tan yükleniyor). Bu
+     üçü robots.txt'den çıkarılıyor; sunucu tarafı korumalar sürüyor.
+  4. CSP'de default-src/script-src yok: doğru. Sayfaya özel anahtarlı (nonce)
+     sıkı CSP ekleniyor; admin'deki 3 satır içi onay işleyicisi
+     data-onay + addEventListener'a çevriliyor.
+  5. Render ücretsiz plan uykusu: doğru; uygulamada kendini uyanık tutma yok,
+     dış tetikleyiciye (UptimeRobot) bağlı. Güvenlik katmanı UptimeRobot'u
+     engellemiyor.
