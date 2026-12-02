@@ -123,3 +123,28 @@ Sonuç (canlı verinin kopyasında, eski kodla karşılaştırmalı):
 - Kroman: BONUS.
 - Çolakoğlu, Ekinciler, Erdemir, İsdemir, Asil, Hasçelik, Kardemir,
   Toş Çelik: birebir aynı.
+
+## 2026-12-02 — Harici kaynaklarda yedek yol (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `08f7c44` (bu dalda, harici kaynak değişikliği
+  sonrası) ve `ae9befa` (main). Hepsi PR #47 içinde.
+- Amaç: Bimel ya da Hammadde Piyasası engellerse (403 vb.) verinin başka
+  yoldan gelmesi ve en doğru verinin seçilmesi.
+- Kaynak önceliği (Silvan, Cansan, Diler):
+  1. Bimel, doğrudan (asıl kaynak).
+  2. Bimel, aktarım servisi üzerinden (r.jina.ai, ham HTML). Aynı veri, başka
+     sunucudan. 02.12'de üç sayfada da doğrudan okumayla birebir aynı çıktı.
+  3. Hammadde Piyasası (ikincil kopya). Yalnızca Bimel'e hiçbir yoldan
+     ulaşılamazsa, ya da Hammadde'de gerçekten yeni bir liste varsa kullanılır.
+     Yeni liste: tarihi daha yeni ve ortak kalemlerin en az yarısında fiyat
+     değişmiş. Silvan'da Hammadde yanlış bir 5 TL değişim yazıp tarihini 01.12
+     yapmıştı, bu kural o tür hatayı eler.
+  4. Hiçbiri olmazsa eski fiyatlar korunur, admin paneline hata bildirimi
+     düşer (mevcut davranış).
+- Bimel doğrudan engellerse bir süre doğrudan denenmez, aktarım yolu
+  kullanılır. Yedek yola geçişte ve asıl kaynak geri geldiğinde admin
+  paneline bir kez bildirim düşer.
+- Hammadde Piyasası sayfaları (Ekinciler, Toş Çelik ve Cansan'ın ikinci
+  kaynağı) engellenirse de aktarım yolu denenir. Yalnızca hata durumunda
+  devreye girer, normal çekim değişmez.
+- Fabrikanın kendi sitesinden çekilenlere dokunulmadı.
