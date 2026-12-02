@@ -1,0 +1,145 @@
+{
+    "status": "success",
+    "data": [
+        {
+            "firma_id": "toccelik",
+            "kalem": "DKP",
+            "fiyat": 19050,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-02 14:33:22"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Top Şiş",
+            "fiyat": 17850,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-02 14:33:22"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Bonus",
+            "fiyat": 17750,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-02 14:33:22"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "1. Kalite",
+            "fiyat": 17250,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-02 14:33:22"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Karma",
+            "fiyat": 17150,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-02 14:33:22"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "DKP",
+            "fiyat": 19550,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-03 12:27:42"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Top Şiş",
+            "fiyat": 18350,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-03 12:27:42"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Bonus",
+            "fiyat": 18250,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-03 12:27:42"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "1. Kalite",
+            "fiyat": 17750,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-03 12:27:42"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Karma",
+            "fiyat": 17650,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-03 12:27:42"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "DKP",
+            "fiyat": 19900,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-09 12:45:51"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Top Şiş",
+            "fiyat": 18700,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-09 12:45:51"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Bonus",
+            "fiyat": 18600,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-09 12:45:51"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "1. Kalite",
+            "fiyat": 18100,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-09 12:45:51"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Karma",
+            "fiyat": 18000,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-09 12:45:51"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "DKP",
+            "fiyat": 20400,
+            "fiyat_tarihi": null,
+            "tarih": "2026-12-02 13:05:39"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Top Şiş",
+            "fiyat": 19200,
+            "fiyat_tarihi": null,
+            "tarih": "2026-12-02 13:05:39"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Bonus",
+            "fiyat": 19100,
+            "fiyat_tarihi": null,
+            "tarih": "2026-12-02 13:05:39"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "1. Kalite",
+            "fiyat": 18600,
+            "fiyat_tarihi": null,
+            "tarih": "2026-12-02 13:05:39"
+        },
+        {
+            "firma_id": "toccelik",
+            "kalem": "Karma",
+            "fiyat": 18500,
+            "fiyat_tarihi": null,
+            "tarih": "2026-12-02 13:05:39"
+        }
+    ]
+}

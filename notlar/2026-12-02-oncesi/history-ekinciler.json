@@ -1,0 +1,117 @@
+{
+    "status": "success",
+    "data": [
+        {
+            "firma_id": "ekinciler",
+            "kalem": "DKP",
+            "fiyat": 18450,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:34"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "Top Şiş",
+            "fiyat": 17950,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:36"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "Bonus",
+            "fiyat": 17850,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:37"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "1. Kalite",
+            "fiyat": 16750,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:39"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "2. Kalite",
+            "fiyat": 13800,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:40"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "DKP",
+            "fiyat": 18850,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-07 13:17:01"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "Top Şiş",
+            "fiyat": 18350,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-07 13:17:01"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "Bonus",
+            "fiyat": 18250,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-07 13:17:01"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "1. Kalite",
+            "fiyat": 17150,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-07 13:17:01"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "2. Kalite",
+            "fiyat": 14200,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-07 13:17:01"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "1. Kalite",
+            "fiyat": 17250,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-06 21:47:44"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "DKP",
+            "fiyat": 19450,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-20 13:05:37"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "Top Şiş",
+            "fiyat": 18950,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-20 13:05:37"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "Bonus",
+            "fiyat": 18850,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-20 13:05:37"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "1. Kalite",
+            "fiyat": 17850,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-20 13:05:37"
+        },
+        {
+            "firma_id": "ekinciler",
+            "kalem": "2. Kalite",
+            "fiyat": 14800,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-20 13:05:37"
+        }
+    ]
+}

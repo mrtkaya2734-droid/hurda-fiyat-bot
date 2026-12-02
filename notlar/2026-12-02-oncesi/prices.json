@@ -1,0 +1,2390 @@
+{
+    "status": "success",
+    "son_guncelleme": "02.12.2026 17:05",
+    "data": [
+        {
+            "firma_id": "colakoglu",
+            "fiyat_yasi_gun": 7,
+            "baslik": "Çolakoğlu Metalurji",
+            "url": "https://www.colakoglu.com.tr/hurda",
+            "tarih": "25.11.2026",
+            "son_kontrol": "2026-12-02 17:05:51",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            19105
+                        ],
+                        [
+                            1793990864,
+                            19555
+                        ],
+                        [
+                            1794776737,
+                            19855
+                        ],
+                        [
+                            1795554337,
+                            20355
+                        ],
+                        [
+                            1796220992,
+                            20355
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 20355,
+                    "dun_fark": 0,
+                    "fiyat": "20.355 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 00:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 20355,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "EKSTRA",
+                    "trend": [
+                        [
+                            1793628992,
+                            18580
+                        ],
+                        [
+                            1793990864,
+                            19030
+                        ],
+                        [
+                            1795554337,
+                            19530
+                        ],
+                        [
+                            1796220992,
+                            19530
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19530,
+                    "dun_fark": 0,
+                    "fiyat": "19.530 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 00:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19530,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "1.GRUP",
+                    "trend": [
+                        [
+                            1793628992,
+                            18440
+                        ],
+                        [
+                            1793990864,
+                            18890
+                        ],
+                        [
+                            1795554337,
+                            19390
+                        ],
+                        [
+                            1796220992,
+                            19390
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19390,
+                    "dun_fark": 0,
+                    "fiyat": "19.390 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 00:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19390,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "2.GRUP",
+                    "trend": [
+                        [
+                            1793628992,
+                            18370
+                        ],
+                        [
+                            1793990864,
+                            18820
+                        ],
+                        [
+                            1795554337,
+                            19320
+                        ],
+                        [
+                            1796220992,
+                            19320
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19320,
+                    "dun_fark": 0,
+                    "fiyat": "19.320 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 00:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19320,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "TALAŞ",
+                    "trend": [
+                        [
+                            1793628992,
+                            16920
+                        ],
+                        [
+                            1793990864,
+                            17370
+                        ],
+                        [
+                            1795554337,
+                            17870
+                        ],
+                        [
+                            1796220992,
+                            17870
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 17870,
+                    "dun_fark": 0,
+                    "fiyat": "17.870 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 00:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 17870,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                }
+            ],
+            "en_yuksek_sayisi": 0
+        },
+        {
+            "firma_id": "kroman",
+            "fiyat_yasi_gun": 7,
+            "baslik": "Kroman Çelik",
+            "url": "https://www.kromancelik.com.tr/hurda-tedarik.php",
+            "tarih": "25.11.2026",
+            "son_kontrol": "2026-12-02 17:05:52",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            19105
+                        ],
+                        [
+                            1793990865,
+                            19355
+                        ],
+                        [
+                            1794825338,
+                            19855
+                        ],
+                        [
+                            1795586737,
+                            20355
+                        ],
+                        [
+                            1796220992,
+                            20355
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 20355,
+                    "dun_fark": 0,
+                    "fiyat": "20.355 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 20355,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "BONUS**",
+                    "trend": [
+                        [
+                            1793628992,
+                            18650
+                        ],
+                        [
+                            1793990865,
+                            18900
+                        ],
+                        [
+                            1794825338,
+                            19100
+                        ],
+                        [
+                            1795586737,
+                            19600
+                        ],
+                        [
+                            1796220992,
+                            19600
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19600,
+                    "dun_fark": 0,
+                    "fiyat": "19.600 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19600,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "EKSTRA",
+                    "trend": [
+                        [
+                            1793628992,
+                            18650
+                        ],
+                        [
+                            1793990865,
+                            18900
+                        ],
+                        [
+                            1794825338,
+                            19100
+                        ],
+                        [
+                            1795586737,
+                            19600
+                        ],
+                        [
+                            1796220992,
+                            19600
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19600,
+                    "dun_fark": 0,
+                    "fiyat": "19.600 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19600,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "PIK",
+                    "trend": [
+                        [
+                            1793628992,
+                            18650
+                        ],
+                        [
+                            1793990865,
+                            18900
+                        ],
+                        [
+                            1794825338,
+                            19100
+                        ],
+                        [
+                            1795586737,
+                            19600
+                        ],
+                        [
+                            1796220992,
+                            19600
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19600,
+                    "dun_fark": 0,
+                    "fiyat": "19.600 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19600,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "1 SINIF",
+                    "trend": [
+                        [
+                            1793628992,
+                            17700
+                        ],
+                        [
+                            1795586737,
+                            18200
+                        ],
+                        [
+                            1796220992,
+                            18200
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18200,
+                    "dun_fark": 0,
+                    "fiyat": "18.200 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 18200,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "2 SINIF",
+                    "trend": [
+                        [
+                            1793628992,
+                            17550
+                        ],
+                        [
+                            1795586737,
+                            18050
+                        ],
+                        [
+                            1796220992,
+                            18050
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18050,
+                    "dun_fark": 0,
+                    "fiyat": "18.050 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 18050,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "3 SINIF",
+                    "trend": [
+                        [
+                            1793628992,
+                            15600
+                        ],
+                        [
+                            1795586737,
+                            16100
+                        ],
+                        [
+                            1796220992,
+                            16100
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 16100,
+                    "dun_fark": 0,
+                    "fiyat": "16.100 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 16100,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "TALAS",
+                    "trend": [
+                        [
+                            1793628992,
+                            15000
+                        ],
+                        [
+                            1795586737,
+                            15500
+                        ],
+                        [
+                            1796220992,
+                            15500
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 15500,
+                    "dun_fark": 0,
+                    "fiyat": "15.500 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 15500,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                }
+            ],
+            "en_yuksek_sayisi": 0
+        },
+        {
+            "firma_id": "diler",
+            "fiyat_yasi_gun": 3,
+            "baslik": "Diler Demir Çelik",
+            "url": "https://www.hammaddepiyasasi.com/fabrika/diler",
+            "tarih": "29.11.2026",
+            "son_kontrol": "2026-12-02 17:05:52",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            18650
+                        ],
+                        [
+                            1793990866,
+                            19100
+                        ],
+                        [
+                            1795945839,
+                            19600
+                        ],
+                        [
+                            1796220992,
+                            19600
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19600,
+                    "dun_fark": 0,
+                    "fiyat": "19.600 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "29.11.2026 12:50",
+                    "durum": "current",
+                    "otomatik_fiyat": 19600,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-29",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "Ekstra",
+                    "trend": [
+                        [
+                            1793628992,
+                            18550
+                        ],
+                        [
+                            1793990866,
+                            19000
+                        ],
+                        [
+                            1795945839,
+                            19500
+                        ],
+                        [
+                            1796220992,
+                            19500
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19500,
+                    "dun_fark": 0,
+                    "fiyat": "19.500 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "29.11.2026 12:50",
+                    "durum": "current",
+                    "otomatik_fiyat": 19500,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-29",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "1. Kalite",
+                    "trend": [
+                        [
+                            1793628992,
+                            18050
+                        ],
+                        [
+                            1793990866,
+                            18500
+                        ],
+                        [
+                            1795945839,
+                            18700
+                        ],
+                        [
+                            1796220992,
+                            18700
+                        ]
+                    ],
+                    "en_yuksek": true,
+                    "dun_fiyat": 18700,
+                    "dun_fark": 0,
+                    "fiyat": "18.700 TL/Ton",
+                    "degisim": "+200 TL",
+                    "onceki_degisim": "+200 TL",
+                    "degisim_tarihi": "29.11.2026 12:50",
+                    "durum": "current",
+                    "otomatik_fiyat": 18700,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-29",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "2. Kalite",
+                    "trend": [
+                        [
+                            1793628992,
+                            17450
+                        ],
+                        [
+                            1793990866,
+                            17800
+                        ],
+                        [
+                            1795945839,
+                            17900
+                        ],
+                        [
+                            1796220992,
+                            17900
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 17900,
+                    "dun_fark": 0,
+                    "fiyat": "17.900 TL/Ton",
+                    "degisim": "+100 TL",
+                    "onceki_degisim": "+100 TL",
+                    "degisim_tarihi": "29.11.2026 12:50",
+                    "durum": "current",
+                    "otomatik_fiyat": 17900,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-29",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "3. Kalite",
+                    "trend": [
+                        [
+                            1793628992,
+                            15800
+                        ],
+                        [
+                            1793990866,
+                            16150
+                        ],
+                        [
+                            1795945839,
+                            16250
+                        ],
+                        [
+                            1796220992,
+                            16250
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 16250,
+                    "dun_fark": 0,
+                    "fiyat": "16.250 TL/Ton",
+                    "degisim": "+100 TL",
+                    "onceki_degisim": "+100 TL",
+                    "degisim_tarihi": "29.11.2026 12:50",
+                    "durum": "current",
+                    "otomatik_fiyat": 16250,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-29",
+                    "kaynak_tarihi": "2026-11-25"
+                }
+            ],
+            "en_yuksek_sayisi": 1
+        },
+        {
+            "firma_id": "ekinciler",
+            "fiyat_yasi_gun": 12,
+            "baslik": "Ekinciler Demir Çelik",
+            "url": "https://www.hammaddepiyasasi.com/fabrika/ekinciler",
+            "tarih": "20.11.2026",
+            "son_kontrol": "2026-12-02 17:05:51",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            18850
+                        ],
+                        [
+                            1795169137,
+                            19450
+                        ],
+                        [
+                            1796220992,
+                            19450
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19450,
+                    "dun_fark": 0,
+                    "fiyat": "19.450 TL/Ton",
+                    "degisim": "+600 TL",
+                    "onceki_degisim": "+600 TL",
+                    "degisim_tarihi": "20.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19450,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-20",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "Top Şiş",
+                    "trend": [
+                        [
+                            1793628992,
+                            18350
+                        ],
+                        [
+                            1795169137,
+                            18950
+                        ],
+                        [
+                            1796220992,
+                            18950
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18950,
+                    "dun_fark": 0,
+                    "fiyat": "18.950 TL/Ton",
+                    "degisim": "+600 TL",
+                    "onceki_degisim": "+600 TL",
+                    "degisim_tarihi": "20.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 18950,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-20",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "Bonus",
+                    "trend": [
+                        [
+                            1793628992,
+                            18250
+                        ],
+                        [
+                            1795169137,
+                            18850
+                        ],
+                        [
+                            1796220992,
+                            18850
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18850,
+                    "dun_fark": 0,
+                    "fiyat": "18.850 TL/Ton",
+                    "degisim": "+600 TL",
+                    "onceki_degisim": "+600 TL",
+                    "degisim_tarihi": "20.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 18850,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-20",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "1. Kalite",
+                    "trend": [
+                        [
+                            1793628992,
+                            17150
+                        ],
+                        [
+                            1793990864,
+                            17250
+                        ],
+                        [
+                            1795169137,
+                            17850
+                        ],
+                        [
+                            1796220992,
+                            17850
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 17850,
+                    "dun_fark": 0,
+                    "fiyat": "17.850 TL/Ton",
+                    "degisim": "+600 TL",
+                    "onceki_degisim": "+600 TL",
+                    "degisim_tarihi": "20.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 17850,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-20",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "2. Kalite",
+                    "trend": [
+                        [
+                            1793628992,
+                            14200
+                        ],
+                        [
+                            1795169137,
+                            14800
+                        ],
+                        [
+                            1796220992,
+                            14800
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 14800,
+                    "dun_fark": 0,
+                    "fiyat": "14.800 TL/Ton",
+                    "degisim": "+600 TL",
+                    "onceki_degisim": "+600 TL",
+                    "degisim_tarihi": "20.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 14800,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-20",
+                    "kaynak_tarihi": null
+                }
+            ],
+            "en_yuksek_sayisi": 0
+        },
+        {
+            "firma_id": "erdemir",
+            "fiyat_yasi_gun": 6,
+            "baslik": "Erdemir Çelik",
+            "url": "https://www.erdemir.com.tr/tedarikci-iliskileri/hurda-alim",
+            "tarih": "26.11.2026",
+            "son_kontrol": "2026-12-02 17:05:51",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            19700
+                        ],
+                        [
+                            1793990865,
+                            20150
+                        ],
+                        [
+                            1794855037,
+                            20450
+                        ],
+                        [
+                            1795634439,
+                            21150
+                        ],
+                        [
+                            1796220992,
+                            21150
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 21150,
+                    "dun_fark": 0,
+                    "fiyat": "21.150 TL/Ton",
+                    "degisim": "+700 TL",
+                    "onceki_degisim": "+700 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 21150,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "Ekstra",
+                    "trend": [
+                        [
+                            1793628992,
+                            19650
+                        ],
+                        [
+                            1793990865,
+                            20100
+                        ],
+                        [
+                            1794855037,
+                            20400
+                        ],
+                        [
+                            1795634439,
+                            21100
+                        ],
+                        [
+                            1796220992,
+                            21100
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 21100,
+                    "dun_fark": 0,
+                    "fiyat": "21.100 TL/Ton",
+                    "degisim": "+700 TL",
+                    "onceki_degisim": "+700 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 21100,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "Ebatsız İmalat",
+                    "trend": [
+                        [
+                            1793628992,
+                            19200
+                        ],
+                        [
+                            1793990865,
+                            19650
+                        ],
+                        [
+                            1794855037,
+                            19950
+                        ],
+                        [
+                            1795634439,
+                            20650
+                        ],
+                        [
+                            1796220992,
+                            20650
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 20650,
+                    "dun_fark": 0,
+                    "fiyat": "20.650 TL/Ton",
+                    "degisim": "+700 TL",
+                    "onceki_degisim": "+700 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 20650,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "Bonus",
+                    "trend": [
+                        [
+                            1793628992,
+                            18900
+                        ],
+                        [
+                            1793990865,
+                            19350
+                        ],
+                        [
+                            1794855037,
+                            19650
+                        ],
+                        [
+                            1795634439,
+                            20350
+                        ],
+                        [
+                            1796220992,
+                            20350
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 20350,
+                    "dun_fark": 0,
+                    "fiyat": "20.350 TL/Ton",
+                    "degisim": "+700 TL",
+                    "onceki_degisim": "+700 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 20350,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "1. Grup",
+                    "trend": [
+                        [
+                            1793628992,
+                            18400
+                        ],
+                        [
+                            1793990865,
+                            18850
+                        ],
+                        [
+                            1794855037,
+                            19150
+                        ],
+                        [
+                            1795634439,
+                            19850
+                        ],
+                        [
+                            1796220992,
+                            19850
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19850,
+                    "dun_fark": 0,
+                    "fiyat": "19.850 TL/Ton",
+                    "degisim": "+700 TL",
+                    "onceki_degisim": "+700 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 19850,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "2. Grup",
+                    "trend": [
+                        [
+                            1793628992,
+                            15900
+                        ],
+                        [
+                            1793990865,
+                            16350
+                        ],
+                        [
+                            1794855037,
+                            16650
+                        ],
+                        [
+                            1795634439,
+                            17350
+                        ],
+                        [
+                            1796220992,
+                            17350
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 17350,
+                    "dun_fark": 0,
+                    "fiyat": "17.350 TL/Ton",
+                    "degisim": "+700 TL",
+                    "onceki_degisim": "+700 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 17350,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                }
+            ],
+            "en_yuksek_sayisi": 0
+        },
+        {
+            "firma_id": "isdemir",
+            "fiyat_yasi_gun": 6,
+            "baslik": "İsdemir Demir Çelik",
+            "url": "https://www.isdemir.com.tr/tedarikci-iliskileri/hurda-alim",
+            "tarih": "26.11.2026",
+            "son_kontrol": "2026-12-02 17:05:51",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            18350
+                        ],
+                        [
+                            1794322238,
+                            19150
+                        ],
+                        [
+                            1795634439,
+                            19300
+                        ],
+                        [
+                            1796220992,
+                            19300
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19300,
+                    "dun_fark": 0,
+                    "fiyat": "19.300 TL/Ton",
+                    "degisim": "+150 TL",
+                    "onceki_degisim": "+150 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 19300,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "Ekstra",
+                    "trend": [
+                        [
+                            1793628992,
+                            18300
+                        ],
+                        [
+                            1794322238,
+                            19100
+                        ],
+                        [
+                            1795634439,
+                            19250
+                        ],
+                        [
+                            1796220992,
+                            19250
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19250,
+                    "dun_fark": 0,
+                    "fiyat": "19.250 TL/Ton",
+                    "degisim": "+150 TL",
+                    "onceki_degisim": "+150 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 19250,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "Bonus",
+                    "trend": [
+                        [
+                            1793628992,
+                            18200
+                        ],
+                        [
+                            1794322238,
+                            19000
+                        ],
+                        [
+                            1795634439,
+                            19150
+                        ],
+                        [
+                            1796220992,
+                            19150
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19150,
+                    "dun_fark": 0,
+                    "fiyat": "19.150 TL/Ton",
+                    "degisim": "+150 TL",
+                    "onceki_degisim": "+150 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 19150,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "Makas",
+                    "trend": [
+                        [
+                            1793628992,
+                            17700
+                        ],
+                        [
+                            1794322238,
+                            18500
+                        ],
+                        [
+                            1795634439,
+                            18650
+                        ],
+                        [
+                            1796220992,
+                            18650
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18650,
+                    "dun_fark": 0,
+                    "fiyat": "18.650 TL/Ton",
+                    "degisim": "+150 TL",
+                    "onceki_degisim": "+150 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 18650,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "1.Grup",
+                    "trend": [
+                        [
+                            1793628992,
+                            17280
+                        ],
+                        [
+                            1794322238,
+                            18080
+                        ],
+                        [
+                            1795634439,
+                            18230
+                        ],
+                        [
+                            1796220992,
+                            18230
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18230,
+                    "dun_fark": 0,
+                    "fiyat": "18.230 TL/Ton",
+                    "degisim": "+150 TL",
+                    "onceki_degisim": "+150 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 18230,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                },
+                {
+                    "cins": "2.Grup",
+                    "trend": [
+                        [
+                            1793628992,
+                            14800
+                        ],
+                        [
+                            1794322238,
+                            15600
+                        ],
+                        [
+                            1795634439,
+                            15750
+                        ],
+                        [
+                            1796220992,
+                            15750
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 15750,
+                    "dun_fark": 0,
+                    "fiyat": "15.750 TL/Ton",
+                    "degisim": "+150 TL",
+                    "onceki_degisim": "+150 TL",
+                    "degisim_tarihi": "25.11.2026 22:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 15750,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-26",
+                    "kaynak_tarihi": "2026-11-26"
+                }
+            ],
+            "en_yuksek_sayisi": 0
+        },
+        {
+            "firma_id": "asil",
+            "fiyat_yasi_gun": 7,
+            "baslik": "Asil Çelik",
+            "url": "https://asilcelik.com.tr/tedarikci-iliskileri",
+            "tarih": "25.11.2026",
+            "son_kontrol": "2026-12-02 17:05:52",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            20000
+                        ],
+                        [
+                            1793990865,
+                            20550
+                        ],
+                        [
+                            1794810939,
+                            20850
+                        ],
+                        [
+                            1795586737,
+                            21200
+                        ],
+                        [
+                            1796220992,
+                            21200
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 21200,
+                    "dun_fark": 0,
+                    "fiyat": "21.200 TL/Ton",
+                    "degisim": "+350 TL",
+                    "onceki_degisim": "+350 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 21200,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "Bonus",
+                    "trend": [
+                        [
+                            1793628992,
+                            19605
+                        ],
+                        [
+                            1793990865,
+                            20155
+                        ],
+                        [
+                            1794810939,
+                            20455
+                        ],
+                        [
+                            1795586737,
+                            20805
+                        ],
+                        [
+                            1796220992,
+                            20805
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 20805,
+                    "dun_fark": 0,
+                    "fiyat": "20.805 TL/Ton",
+                    "degisim": "+350 TL",
+                    "onceki_degisim": "+350 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 20805,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "Ekstra",
+                    "trend": [
+                        [
+                            1793628992,
+                            18750
+                        ],
+                        [
+                            1793990865,
+                            19300
+                        ],
+                        [
+                            1794810939,
+                            19450
+                        ],
+                        [
+                            1795586737,
+                            19800
+                        ],
+                        [
+                            1796220992,
+                            19800
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19800,
+                    "dun_fark": 0,
+                    "fiyat": "19.800 TL/Ton",
+                    "degisim": "+350 TL",
+                    "onceki_degisim": "+350 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19800,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "1. Sınıf",
+                    "trend": [
+                        [
+                            1793628992,
+                            18240
+                        ],
+                        [
+                            1793990865,
+                            18790
+                        ],
+                        [
+                            1794810939,
+                            18940
+                        ],
+                        [
+                            1795586737,
+                            19290
+                        ],
+                        [
+                            1796220992,
+                            19290
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19290,
+                    "dun_fark": 0,
+                    "fiyat": "19.290 TL/Ton",
+                    "degisim": "+350 TL",
+                    "onceki_degisim": "+350 TL",
+                    "degisim_tarihi": "25.11.2026 09:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19290,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                }
+            ],
+            "en_yuksek_sayisi": 0
+        },
+        {
+            "firma_id": "hascelik",
+            "fiyat_yasi_gun": 7,
+            "baslik": "Hasçelik",
+            "url": "https://hascelik.com/hurda",
+            "tarih": "25.11.2026",
+            "son_kontrol": "2026-12-02 17:05:52",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            19600
+                        ],
+                        [
+                            1793990865,
+                            20050
+                        ],
+                        [
+                            1794896438,
+                            20550
+                        ],
+                        [
+                            1795603838,
+                            21250
+                        ],
+                        [
+                            1796220992,
+                            21250
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 21250,
+                    "dun_fark": 0,
+                    "fiyat": "21.250 TL/Ton",
+                    "degisim": "+700 TL",
+                    "onceki_degisim": "+700 TL",
+                    "degisim_tarihi": "25.11.2026 13:50",
+                    "durum": "current",
+                    "otomatik_fiyat": 21250,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "BONUS",
+                    "trend": [
+                        [
+                            1793628992,
+                            18900
+                        ],
+                        [
+                            1793990865,
+                            19350
+                        ],
+                        [
+                            1794896438,
+                            19850
+                        ],
+                        [
+                            1795603838,
+                            20350
+                        ],
+                        [
+                            1796220992,
+                            20350
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 20350,
+                    "dun_fark": 0,
+                    "fiyat": "20.350 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 13:50",
+                    "durum": "current",
+                    "otomatik_fiyat": 20350,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "EKSTRA",
+                    "trend": [
+                        [
+                            1793628992,
+                            18600
+                        ],
+                        [
+                            1793990865,
+                            19050
+                        ],
+                        [
+                            1794896438,
+                            19350
+                        ],
+                        [
+                            1795603838,
+                            19850
+                        ],
+                        [
+                            1796220992,
+                            19850
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19850,
+                    "dun_fark": 0,
+                    "fiyat": "19.850 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 13:50",
+                    "durum": "current",
+                    "otomatik_fiyat": 19850,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "1. GRUP",
+                    "trend": [
+                        [
+                            1793628992,
+                            18100
+                        ],
+                        [
+                            1793990865,
+                            18550
+                        ],
+                        [
+                            1794896438,
+                            18850
+                        ],
+                        [
+                            1795603838,
+                            19350
+                        ],
+                        [
+                            1796220992,
+                            19350
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19350,
+                    "dun_fark": 0,
+                    "fiyat": "19.350 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "25.11.2026 13:50",
+                    "durum": "current",
+                    "otomatik_fiyat": 19350,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-25",
+                    "kaynak_tarihi": "2026-11-25"
+                }
+            ],
+            "en_yuksek_sayisi": 0
+        },
+        {
+            "firma_id": "kardemir",
+            "fiyat_yasi_gun": 1,
+            "baslik": "Kardemir",
+            "url": "https://www.kardemir.com/hurda_alim_fiyatlari",
+            "tarih": "01.12.2026",
+            "son_kontrol": "2026-12-02 17:05:52",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "Özel Ekstra",
+                    "trend": [
+                        [
+                            1793628992,
+                            20120
+                        ],
+                        [
+                            1794980139,
+                            20420
+                        ],
+                        [
+                            1795584038,
+                            20620
+                        ],
+                        [
+                            1795671338,
+                            20920
+                        ],
+                        [
+                            1795757740,
+                            21420
+                        ],
+                        [
+                            1796102439,
+                            21720
+                        ],
+                        [
+                            1796220992,
+                            21720
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 21720,
+                    "dun_fark": 0,
+                    "fiyat": "21.720 TL/Ton",
+                    "degisim": "+300 TL",
+                    "onceki_degisim": "+300 TL",
+                    "degisim_tarihi": "01.12.2026 08:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 21720,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-01",
+                    "kaynak_tarihi": "2026-12-01"
+                },
+                {
+                    "cins": "DKP Hurda",
+                    "trend": [
+                        [
+                            1793628992,
+                            20100
+                        ],
+                        [
+                            1794980139,
+                            20400
+                        ],
+                        [
+                            1795584038,
+                            20600
+                        ],
+                        [
+                            1795671338,
+                            20900
+                        ],
+                        [
+                            1795757740,
+                            21400
+                        ],
+                        [
+                            1796102439,
+                            21700
+                        ],
+                        [
+                            1796220992,
+                            21700
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 21700,
+                    "dun_fark": 0,
+                    "fiyat": "21.700 TL/Ton",
+                    "degisim": "+300 TL",
+                    "onceki_degisim": "+300 TL",
+                    "degisim_tarihi": "01.12.2026 08:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 21700,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-01",
+                    "kaynak_tarihi": "2026-12-01"
+                },
+                {
+                    "cins": "Ekstra",
+                    "trend": [
+                        [
+                            1793628992,
+                            19850
+                        ],
+                        [
+                            1794980139,
+                            20150
+                        ],
+                        [
+                            1795584038,
+                            20350
+                        ],
+                        [
+                            1795671338,
+                            20650
+                        ],
+                        [
+                            1795757740,
+                            21150
+                        ],
+                        [
+                            1796102439,
+                            21450
+                        ],
+                        [
+                            1796220992,
+                            21450
+                        ]
+                    ],
+                    "en_yuksek": true,
+                    "dun_fiyat": 21450,
+                    "dun_fark": 0,
+                    "fiyat": "21.450 TL/Ton",
+                    "degisim": "+300 TL",
+                    "onceki_degisim": "+300 TL",
+                    "degisim_tarihi": "01.12.2026 08:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 21450,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-01",
+                    "kaynak_tarihi": "2026-12-01"
+                },
+                {
+                    "cins": "1. Sınıf",
+                    "trend": [
+                        [
+                            1793628992,
+                            19300
+                        ],
+                        [
+                            1794980139,
+                            19600
+                        ],
+                        [
+                            1795584038,
+                            19800
+                        ],
+                        [
+                            1795671338,
+                            20100
+                        ],
+                        [
+                            1795757740,
+                            20600
+                        ],
+                        [
+                            1796102439,
+                            20900
+                        ],
+                        [
+                            1796220992,
+                            20900
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 20900,
+                    "dun_fark": 0,
+                    "fiyat": "20.900 TL/Ton",
+                    "degisim": "+300 TL",
+                    "onceki_degisim": "+300 TL",
+                    "degisim_tarihi": "01.12.2026 08:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 20900,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-01",
+                    "kaynak_tarihi": "2026-12-01"
+                },
+                {
+                    "cins": "2. Sınıf",
+                    "trend": [
+                        [
+                            1793628992,
+                            19000
+                        ],
+                        [
+                            1794980139,
+                            19300
+                        ],
+                        [
+                            1795584038,
+                            19500
+                        ],
+                        [
+                            1795671338,
+                            19800
+                        ],
+                        [
+                            1795757740,
+                            20300
+                        ],
+                        [
+                            1796102439,
+                            20600
+                        ],
+                        [
+                            1796220992,
+                            20600
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 20600,
+                    "dun_fark": 0,
+                    "fiyat": "20.600 TL/Ton",
+                    "degisim": "+300 TL",
+                    "onceki_degisim": "+300 TL",
+                    "degisim_tarihi": "01.12.2026 08:20",
+                    "durum": "current",
+                    "otomatik_fiyat": 20600,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-01",
+                    "kaynak_tarihi": "2026-12-01"
+                }
+            ],
+            "en_yuksek_sayisi": 1
+        },
+        {
+            "firma_id": "cansan",
+            "fiyat_yasi_gun": 15,
+            "baslik": "Cansan",
+            "url": "https://www.hammaddepiyasasi.com/fabrika/cansan",
+            "tarih": "17.11.2026",
+            "son_kontrol": "2026-12-02 17:05:51",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            18000
+                        ],
+                        [
+                            1794303338,
+                            18500
+                        ],
+                        [
+                            1794562538,
+                            18900
+                        ],
+                        [
+                            1794909938,
+                            19100
+                        ],
+                        [
+                            1796220992,
+                            19100
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19100,
+                    "dun_fark": 0,
+                    "fiyat": "19.100 TL/Ton",
+                    "degisim": "+200 TL",
+                    "onceki_degisim": "+200 TL",
+                    "degisim_tarihi": "17.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19100,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-17",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "Top Şiş",
+                    "trend": [
+                        [
+                            1793628992,
+                            17800
+                        ],
+                        [
+                            1794303338,
+                            18300
+                        ],
+                        [
+                            1794562538,
+                            18700
+                        ],
+                        [
+                            1794909938,
+                            18900
+                        ],
+                        [
+                            1796220992,
+                            18900
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18900,
+                    "dun_fark": 0,
+                    "fiyat": "18.900 TL/Ton",
+                    "degisim": "+200 TL",
+                    "onceki_degisim": "+200 TL",
+                    "degisim_tarihi": "17.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 18900,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-17",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "Bonus",
+                    "trend": [
+                        [
+                            1793628992,
+                            17400
+                        ],
+                        [
+                            1794303338,
+                            17700
+                        ],
+                        [
+                            1794562538,
+                            18000
+                        ],
+                        [
+                            1794909938,
+                            18200
+                        ],
+                        [
+                            1796220992,
+                            18200
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18200,
+                    "dun_fark": 0,
+                    "fiyat": "18.200 TL/Ton",
+                    "degisim": "+200 TL",
+                    "onceki_degisim": "+200 TL",
+                    "degisim_tarihi": "17.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 18200,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-17",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "İmalat",
+                    "trend": [
+                        [
+                            1793628992,
+                            16400
+                        ],
+                        [
+                            1794303338,
+                            16700
+                        ],
+                        [
+                            1794562538,
+                            17000
+                        ],
+                        [
+                            1794909938,
+                            17200
+                        ],
+                        [
+                            1796220992,
+                            17200
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 17200,
+                    "dun_fark": 0,
+                    "fiyat": "17.200 TL/Ton",
+                    "degisim": "+200 TL",
+                    "onceki_degisim": "+200 TL",
+                    "degisim_tarihi": "17.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 17200,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-17",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "Talaş Hurdası",
+                    "trend": [
+                        [
+                            1793628992,
+                            12800
+                        ],
+                        [
+                            1794303338,
+                            13300
+                        ],
+                        [
+                            1794562538,
+                            13800
+                        ],
+                        [
+                            1794909938,
+                            14500
+                        ],
+                        [
+                            1796220992,
+                            14500
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 14500,
+                    "dun_fark": 0,
+                    "fiyat": "14.500 TL/Ton",
+                    "degisim": "+700 TL",
+                    "onceki_degisim": "+700 TL",
+                    "degisim_tarihi": "17.11.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 14500,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-11-17",
+                    "kaynak_tarihi": null
+                }
+            ],
+            "en_yuksek_sayisi": 0
+        },
+        {
+            "firma_id": "silvan",
+            "fiyat_yasi_gun": null,
+            "baslik": "Silvan Steel",
+            "url": "https://www.bimelmetal.com/silvan-steel-hurda-fiyatlari.html",
+            "tarih": "30.11.2026",
+            "son_kontrol": "2026-11-30 20:20:39",
+            "son_24_saatte_guncellendi": false,
+            "durum": "stale",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            19100
+                        ],
+                        [
+                            1795858149,
+                            20350
+                        ],
+                        [
+                            1796220992,
+                            20350
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 20350,
+                    "dun_fark": 0,
+                    "fiyat": "20.350 TL/Ton",
+                    "degisim": "+1.250 TL",
+                    "onceki_degisim": "+1.250 TL",
+                    "degisim_tarihi": "28.11.2026 12:29",
+                    "durum": "manuel",
+                    "otomatik_fiyat": 20350,
+                    "manuel_fiyat": 20350,
+                    "fiyat_tarihi": "2026-11-30",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "EKSTRA OCAKLIK",
+                    "trend": [
+                        [
+                            1793628992,
+                            18500
+                        ],
+                        [
+                            1795858150,
+                            19750
+                        ],
+                        [
+                            1796220992,
+                            19750
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19750,
+                    "dun_fark": 0,
+                    "fiyat": "19.750 TL/Ton",
+                    "degisim": "+1.250 TL",
+                    "onceki_degisim": "+1.250 TL",
+                    "degisim_tarihi": "28.11.2026 12:29",
+                    "durum": "manuel",
+                    "otomatik_fiyat": 19750,
+                    "manuel_fiyat": 19750,
+                    "fiyat_tarihi": "2026-11-30",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "1.GRUP",
+                    "trend": [
+                        [
+                            1793628992,
+                            17900
+                        ],
+                        [
+                            1795858151,
+                            19350
+                        ],
+                        [
+                            1796220992,
+                            19350
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19350,
+                    "dun_fark": 0,
+                    "fiyat": "19.350 TL/Ton",
+                    "degisim": "+1.450 TL",
+                    "onceki_degisim": "+1.450 TL",
+                    "degisim_tarihi": "28.11.2026 12:29",
+                    "durum": "manuel",
+                    "otomatik_fiyat": 19350,
+                    "manuel_fiyat": 19350,
+                    "fiyat_tarihi": "2026-11-30",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "2.GRUP",
+                    "trend": [
+                        [
+                            1793628992,
+                            16900
+                        ],
+                        [
+                            1795858152,
+                            18850
+                        ],
+                        [
+                            1796220992,
+                            18850
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18850,
+                    "dun_fark": 0,
+                    "fiyat": "18.850 TL/Ton",
+                    "degisim": "+1.950 TL",
+                    "onceki_degisim": "+1.950 TL",
+                    "degisim_tarihi": "28.11.2026 12:29",
+                    "durum": "manuel",
+                    "otomatik_fiyat": 18850,
+                    "manuel_fiyat": 18850,
+                    "fiyat_tarihi": "2026-11-30",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "3.GRUP",
+                    "trend": [
+                        [
+                            1793628992,
+                            14400
+                        ],
+                        [
+                            1795858153,
+                            15450
+                        ],
+                        [
+                            1796220992,
+                            15450
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 15450,
+                    "dun_fark": 0,
+                    "fiyat": "15.450 TL/Ton",
+                    "degisim": "+1.050 TL",
+                    "onceki_degisim": "+1.050 TL",
+                    "degisim_tarihi": "28.11.2026 12:29",
+                    "durum": "manuel",
+                    "otomatik_fiyat": 15450,
+                    "manuel_fiyat": 15450,
+                    "fiyat_tarihi": "2026-11-30",
+                    "kaynak_tarihi": "2026-11-25"
+                },
+                {
+                    "cins": "Büyük Parça İskontosu",
+                    "trend": [
+                        [
+                            1794740740,
+                            12500
+                        ],
+                        [
+                            1795423839,
+                            19100
+                        ],
+                        [
+                            1796220992,
+                            19100
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19100,
+                    "dun_fark": 0,
+                    "fiyat": "19.100 TL/Ton",
+                    "degisim": "+6.600 TL",
+                    "onceki_degisim": "+6.600 TL",
+                    "degisim_tarihi": "23.11.2026 11:50",
+                    "durum": "manuel",
+                    "otomatik_fiyat": 19100,
+                    "manuel_fiyat": 19100,
+                    "fiyat_tarihi": "2026-11-28",
+                    "kaynak_tarihi": "2026-11-28"
+                },
+                {
+                    "cins": "TOP DEMİR",
+                    "trend": [],
+                    "en_yuksek": false,
+                    "dun_fiyat": 19750,
+                    "dun_fark": 0,
+                    "fiyat": "19.750 TL/Ton",
+                    "degisim": "",
+                    "onceki_degisim": "",
+                    "degisim_tarihi": "",
+                    "durum": "manuel",
+                    "otomatik_fiyat": 19750,
+                    "manuel_fiyat": 19750,
+                    "fiyat_tarihi": "2026-11-30",
+                    "kaynak_tarihi": "2026-11-25"
+                }
+            ],
+            "en_yuksek_sayisi": 0
+        },
+        {
+            "firma_id": "toccelik",
+            "fiyat_yasi_gun": 0,
+            "baslik": "Toş Çelik",
+            "url": "https://www.hammaddepiyasasi.com/fabrika/toscelik",
+            "tarih": "02.12.2026",
+            "son_kontrol": "2026-12-02 17:05:52",
+            "son_24_saatte_guncellendi": true,
+            "durum": "current",
+            "kalemler": [
+                {
+                    "cins": "DKP",
+                    "trend": [
+                        [
+                            1793628992,
+                            19550
+                        ],
+                        [
+                            1794217551,
+                            19900
+                        ],
+                        [
+                            1796205939,
+                            20400
+                        ],
+                        [
+                            1796220992,
+                            20400
+                        ]
+                    ],
+                    "en_yuksek": true,
+                    "dun_fiyat": 19900,
+                    "dun_fark": 500,
+                    "fiyat": "20.400 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "02.12.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 20400,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-02",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "Top Şiş",
+                    "trend": [
+                        [
+                            1793628992,
+                            18350
+                        ],
+                        [
+                            1794217551,
+                            18700
+                        ],
+                        [
+                            1796205939,
+                            19200
+                        ],
+                        [
+                            1796220992,
+                            19200
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18700,
+                    "dun_fark": 500,
+                    "fiyat": "19.200 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "02.12.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19200,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-02",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "Bonus",
+                    "trend": [
+                        [
+                            1793628992,
+                            18250
+                        ],
+                        [
+                            1794217551,
+                            18600
+                        ],
+                        [
+                            1796205939,
+                            19100
+                        ],
+                        [
+                            1796220992,
+                            19100
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18600,
+                    "dun_fark": 500,
+                    "fiyat": "19.100 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "02.12.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 19100,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-02",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "1. Kalite",
+                    "trend": [
+                        [
+                            1793628992,
+                            17750
+                        ],
+                        [
+                            1794217551,
+                            18100
+                        ],
+                        [
+                            1796205939,
+                            18600
+                        ],
+                        [
+                            1796220992,
+                            18600
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18100,
+                    "dun_fark": 500,
+                    "fiyat": "18.600 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "02.12.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 18600,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-02",
+                    "kaynak_tarihi": null
+                },
+                {
+                    "cins": "Karma",
+                    "trend": [
+                        [
+                            1793628992,
+                            17650
+                        ],
+                        [
+                            1794217551,
+                            18000
+                        ],
+                        [
+                            1796205939,
+                            18500
+                        ],
+                        [
+                            1796220992,
+                            18500
+                        ]
+                    ],
+                    "en_yuksek": false,
+                    "dun_fiyat": 18000,
+                    "dun_fark": 500,
+                    "fiyat": "18.500 TL/Ton",
+                    "degisim": "+500 TL",
+                    "onceki_degisim": "+500 TL",
+                    "degisim_tarihi": "02.12.2026 13:05",
+                    "durum": "current",
+                    "otomatik_fiyat": 18500,
+                    "manuel_fiyat": null,
+                    "fiyat_tarihi": "2026-12-02",
+                    "kaynak_tarihi": null
+                }
+            ],
+            "en_yuksek_sayisi": 1
+        }
+    ]
+}

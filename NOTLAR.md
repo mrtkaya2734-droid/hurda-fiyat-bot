@@ -1,0 +1,69 @@
+# Çalışma notları ve geri dönüş noktaları
+
+Her düzeltmeden önce buraya bir geri dönüş noktası yazılır. Bir şey bozulursa
+aşağıdaki "Nasıl geri alınır" adımlarıyla o noktaya dönülür.
+
+## Nasıl geri alınır
+
+**Kod:** GitHub'da ilgili pull request sayfasında **Revert** düğmesine basıp
+açılan geri alma PR'ını birleştirin. Ya da komut satırından birleştirme
+commit'ini geri alın:
+
+```bash
+git revert -m 1 <birleştirme-commit-sha>
+```
+
+Render, `main` güncellenince eski kodu kendiliğinden yeniden yayınlar.
+
+**Veri:** Uygulama Supabase'e günde iki kez otomatik yedek alır
+(`backups/data-YYYYMMDD-a.json` ve `-p.json`). Admin panelinde
+**Veri yedekleri** sayfasından (`/admin/data-backups`) en son yedeğe
+dönülebilir. Ayrıca her geri dönüş noktasının klasöründe, değişiklikten hemen
+önce canlı siteden alınmış fiyat ve geçmiş kopyaları durur.
+
+---
+
+## 2026-12-02 — Çolakoğlu: fazladan satır ve Ekstra fiyatı (PR #46, birleşti)
+
+- **Önceki main:** `828ae3c` · **Sonraki main:** `ae9befa`
+- Sorun: Kartta fazladan "## Güncel yerli hurda alım fiyatlari" satırı vardı.
+  Ekstra 19.530 yerine eski 19.030 görünüyordu ("dün -500").
+- Sebep 1: Yedek okuma yolunda (r.jina.ai) fiyat adından önce yazıyor.
+  Kod adı üst satırdan aldığı için başlık DKP'nin fiyatını aldı, diğer cinsler
+  bir kaydı.
+- Sebep 2: Ekstra hem `Ekstra` (06.11'den kalma) hem `EKSTRA` adıyla
+  tutuluyordu.
+- Çözüm: Ayrıştırıcı adın yönünü tespit ediyor. Çolakoğlu adları
+  birleştiriliyor. Kaymış geçmiş kayıtları ve başlık kalemi siliniyor.
+- Sonuç canlıda doğrulandı: DKP 20.355 · EKSTRA 19.530 · 1.GRUP 19.390 ·
+  2.GRUP 19.320 · TALAŞ 17.870, hepsinde +500.
+
+## 2026-12-02 — Kaynakla uyuşmayan 3 nokta (geri dönüş noktası)
+
+- **Geri dönüş noktası (değişiklikten önceki main):** `ae9befa`
+- **Değişiklik öncesi canlı veri kopyası:** `notlar/2026-12-02-oncesi/`
+  (`prices.json` ve her firma için `history-<firma>.json`).
+
+Yapılacaklar ve değişiklik öncesi değerler:
+
+1. **Silvan, "Büyük Parça İskontosu":** Sitede 19.100 TL/Ton görünüyordu
+   (otomatik 19.100, elle 19.100, tarih 2026-11-28). Geçmişi: 15.11 12.500,
+   23.11 19.100. Kaynakta bu bir fiyat değil, **1.500 TL indirim**.
+   Kalem fiyat listesinden kaldırılıp gizlenecek (admin panelindeki "sil" ile
+   aynı işlem). Kalemin geçmişi silinmeyecek. Geri getirmek için admin
+   panelinden aynı adla elle fiyat girmek yeterli.
+2. **Diler, tarih:** Kartta 29.11 yazıyordu, kaynakta 25 Kasım 2026. Fiyatlar
+   doğruydu (DKP 19.600, Ekstra 19.500, 1. Kalite 18.700, 2. Kalite 17.900,
+   3. Kalite 16.250). Bot değişimi 29.11'de fark etmiş. "Son değişim günü"
+   kuralı (Asil Çelik için konmuştu: Asil fiyatı değiştirip sayfadaki tarihi
+   güncellemiyordu) kaynağın tarihini ezmişti. Bundan sonra kaynak fiyatla
+   birlikte tarihini de güncellemişse kaynağın tarihi gösterilecek. Asil'deki
+   davranış aynen kalacak.
+3. **Kroman, "BONUS\*\*":** Yıldızlar kaynak sayfadaki dipnot işareti.
+   Kalem adı "BONUS" olacak. Fiyat 19.600 değişmiyor. Eski adla tutulan
+   kayıtlar açılıştaki veri bakımında yeni adla birleşecek.
+
+Ayrıca not: Silvan'ın kaynağı (bimelmetal.com) botun kimliğini
+("HurdaFiyatBot/2.0") 403 ile reddediyor, tarayıcı kimliğiyle sayfa açılıyor.
+Bu yüzden Silvan otomatik güncellenemiyor olabilir. Bu düzeltmede bu konuya
+dokunulmadı.

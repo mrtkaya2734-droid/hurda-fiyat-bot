@@ -1,0 +1,110 @@
+{
+    "status": "success",
+    "data": [
+        {
+            "firma_id": "diler",
+            "kalem": "DKP",
+            "fiyat": 18650,
+            "fiyat_tarihi": "2026-10-01",
+            "tarih": "2026-10-01 17:30:35"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "Ekstra",
+            "fiyat": 18550,
+            "fiyat_tarihi": "2026-10-01",
+            "tarih": "2026-10-01 17:30:36"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "1. Kalite",
+            "fiyat": 18050,
+            "fiyat_tarihi": "2026-10-01",
+            "tarih": "2026-10-01 17:30:37"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "2. Kalite",
+            "fiyat": 17450,
+            "fiyat_tarihi": "2026-10-01",
+            "tarih": "2026-10-01 17:30:38"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "3. Kalite",
+            "fiyat": 15800,
+            "fiyat_tarihi": "2026-10-01",
+            "tarih": "2026-10-01 17:30:40"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "DKP",
+            "fiyat": 19100,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:46"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "Ekstra",
+            "fiyat": 19000,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:46"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "1. Kalite",
+            "fiyat": 18500,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:46"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "2. Kalite",
+            "fiyat": 17800,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:46"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "3. Kalite",
+            "fiyat": 16150,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:46"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "DKP",
+            "fiyat": 19600,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-29 12:50:39"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "Ekstra",
+            "fiyat": 19500,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-29 12:50:39"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "1. Kalite",
+            "fiyat": 18700,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-29 12:50:39"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "2. Kalite",
+            "fiyat": 17900,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-29 12:50:39"
+        },
+        {
+            "firma_id": "diler",
+            "kalem": "3. Kalite",
+            "fiyat": 16250,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-29 12:50:39"
+        }
+    ]
+}

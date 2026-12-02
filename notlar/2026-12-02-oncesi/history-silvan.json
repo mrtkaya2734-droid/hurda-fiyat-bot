@@ -1,0 +1,166 @@
+{
+    "status": "success",
+    "data": [
+        {
+            "firma_id": "silvan",
+            "kalem": "DKP",
+            "fiyat": 19100,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:45:05"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "EKSTRA OCAKLIK",
+            "fiyat": 18500,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:45:05"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "1.GRUP",
+            "fiyat": 17900,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:45:05"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "2.GRUP",
+            "fiyat": 16900,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:45:05"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "3.GRUP",
+            "fiyat": 14400,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:45:05"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "DKP",
+            "fiyat": 18600,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:46:21"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "EKSTRA OCAKLIK",
+            "fiyat": 18000,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:46:32"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "1.GRUP",
+            "fiyat": 17400,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:46:41"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "2.GRUP",
+            "fiyat": 16400,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:46:56"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "3.GRUP",
+            "fiyat": 13900,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:47:05"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "DKP",
+            "fiyat": 19100,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:47:24"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "EKSTRA OCAKLIK",
+            "fiyat": 18500,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:47:37"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "1.GRUP",
+            "fiyat": 17900,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:47:45"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "2.GRUP",
+            "fiyat": 16900,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:47:58"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "3.GRUP",
+            "fiyat": 14400,
+            "fiyat_tarihi": "2026-10-02",
+            "tarih": "2026-10-02 05:48:11"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "Büyük Parça İskontosu",
+            "fiyat": 12500,
+            "fiyat_tarihi": "2026-11-15",
+            "tarih": "2026-11-15 14:05:40"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "Büyük Parça İskontosu",
+            "fiyat": 19100,
+            "fiyat_tarihi": "2026-11-23",
+            "tarih": "2026-11-23 11:50:39"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "TOP DEMİR",
+            "fiyat": 19750,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 12:05:39"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "DKP",
+            "fiyat": 20350,
+            "fiyat_tarihi": "2026-11-28",
+            "tarih": "2026-11-28 12:29:09"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "EKSTRA OCAKLIK",
+            "fiyat": 19750,
+            "fiyat_tarihi": "2026-11-28",
+            "tarih": "2026-11-28 12:29:10"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "1.GRUP",
+            "fiyat": 19350,
+            "fiyat_tarihi": "2026-11-28",
+            "tarih": "2026-11-28 12:29:11"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "2.GRUP",
+            "fiyat": 18850,
+            "fiyat_tarihi": "2026-11-28",
+            "tarih": "2026-11-28 12:29:12"
+        },
+        {
+            "firma_id": "silvan",
+            "kalem": "3.GRUP",
+            "fiyat": 15450,
+            "fiyat_tarihi": "2026-11-28",
+            "tarih": "2026-11-28 12:29:13"
+        }
+    ]
+}
