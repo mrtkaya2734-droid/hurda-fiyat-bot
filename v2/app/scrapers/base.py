@@ -90,6 +90,70 @@ def http_get(url: str, timeout=ZAMAN_ASIMI, robots: bool = True, headers: dict =
     return r
 
 
+AKTARIM = "https://r.jina.ai/"
+
+
+def aktarim_ile_getir(url: str, timeout=(5, 30)) -> str:
+    """
+    Kaynak bizi engellerse (403 vb.) aynı sayfanın ham HTML'ini aktarım
+    servisinden alır; servis sayfayı kendi sunucusundan ister. Asıl sitenin
+    robots.txt kuralı yine uygulanır.
+    """
+    if not izin_var(url):
+        raise ScraperHatasi(f"robots.txt bu adrese izin vermiyor: {url}")
+
+    r = oturum().get(
+        AKTARIM + url,
+        headers={"X-Return-Format": "html"},
+        timeout=timeout,
+    )
+    r.raise_for_status()
+    return r.text
+
+
+def ceviri_ile_getir(url: str, timeout=(5, 30)) -> str:
+    """
+    İkinci aktarım yolu: Google'ın çeviri sunucusu sayfayı kendi adına getirir
+    (r.jina.ai'den bağımsız altyapı). Sunucu özgün HTML'i döndürür, çeviri
+    tarayıcıda yapılır; yine de sonucu kullanan kod kalem adlarını kayıtlı
+    adlarla karşılaştırmalıdır (adlar_bilinen_mi).
+    """
+    if not izin_var(url):
+        raise ScraperHatasi(f"robots.txt bu adrese izin vermiyor: {url}")
+
+    p = urlparse(url)
+    host = p.netloc.replace("-", "--").replace(".", "-")
+    sorgu = (p.query + "&" if p.query else "") + "_x_tr_sl=tr&_x_tr_tl=en&_x_tr_hl=tr"
+    r = oturum().get(
+        f"https://{host}.translate.goog{p.path or '/'}?{sorgu}",
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+        timeout=timeout,
+    )
+    r.raise_for_status()
+    return r.text
+
+
+def adlar_bilinen_mi(firma_id: str, kalemler) -> bool:
+    """Kalem adlarının hepsi sitede kayıtlı mı? (Çevrilmiş ad yeni kalem açmasın.)"""
+    try:
+        from app.storage import kalem_adi_temizle, load_data
+
+        kayitli = {
+            (kalem_adi_temizle(ad) or ad).casefold()
+            for ad in ((load_data().get("prices") or {}).get(firma_id) or {})
+        }
+    except Exception:
+        return False
+
+    if not kayitli:
+        return True
+
+    return all(
+        (kalem_adi_temizle(k.cins) or k.cins).casefold() in kayitli
+        for k in kalemler
+    )
+
+
 def fiyat_sayi(metin: str) -> Optional[int]:
     """'19.100,00 TL' -> 19100 | '18.605 ₺/ton' -> 18605 | '19450 (TL/ton)' -> 19450"""
     m = re.search(r"\d[\d.,]*", metin or "")

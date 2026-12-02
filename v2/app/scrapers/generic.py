@@ -6,7 +6,13 @@ from typing import Any
 from bs4 import BeautifulSoup
 
 from app.models import FirmaSonuc, Kalem
-from app.scrapers.base import ScraperHatasi, http_get
+from app.scrapers.base import (
+    ScraperHatasi,
+    adlar_bilinen_mi,
+    aktarim_ile_getir,
+    ceviri_ile_getir,
+    http_get,
+)
 from app.storage import kalem_adi_temizle
 
 
@@ -20,6 +26,18 @@ DATE_RE = re.compile(
 )
 
 
+_AYLAR = {
+    "ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6,
+    "temmuz": 7, "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12,
+}
+
+# Hammadde Piyasası: "Son güncelleme: 17 Kasım 2026"
+SON_GUNCELLEME_RE = re.compile(
+    r"Son güncelleme:?\s*(\d{1,2})\s+(" + "|".join(_AYLAR) + r")\s+(\d{4})",
+    re.IGNORECASE,
+)
+
+
 def _date_from_text(text: str):
     for match in DATE_RE.finditer(text or ""):
         try:
@@ -30,6 +48,18 @@ def _date_from_text(text: str):
             )
         except ValueError:
             continue
+
+    # Sayısal tarih yoksa sayfanın yazdığı "Son güncelleme" tarihi.
+    match = SON_GUNCELLEME_RE.search(text or "")
+    if match:
+        try:
+            return date(
+                int(match.group(3)),
+                _AYLAR[match.group(2).casefold()],
+                int(match.group(1)),
+            )
+        except (KeyError, ValueError):
+            return None
     return None
 
 
@@ -388,27 +418,73 @@ def cek_url(
 
     try:
         response = http_get(url)
-    except ScraperHatasi:
-        raise
+        sonuc = _sonuc_olustur(
+            firma_id,
+            baslik,
+            url,
+            response.text,
+            response.headers.get("content-type", ""),
+        )
     except Exception as exc:
+        # robots.txt izin vermiyorsa yedek yol da denenmez.
+        if isinstance(exc, ScraperHatasi) and "robots.txt" in str(exc):
+            raise
+
+        # Kaynak engellediyse (403 vb.) ya da sayfadan fiyat çıkmadıysa aynı
+        # sayfa hemen aktarım servisi üzerinden, o da olmazsa Google çeviri
+        # sunucusu üzerinden okunur. Çeviri yolunda kalem adları kayıtlı
+        # adlarla birebir uyuşmazsa sonuç kullanılmaz.
+        try:
+            return _sonuc_olustur(
+                firma_id,
+                baslik,
+                url,
+                aktarim_ile_getir(url),
+                "text/html",
+            )
+        except Exception:
+            pass
+
+        try:
+            sonuc = _sonuc_olustur(
+                firma_id,
+                baslik,
+                url,
+                ceviri_ile_getir(url),
+                "text/html",
+            )
+            if adlar_bilinen_mi(firma_id, sonuc.kalemler):
+                return sonuc
+        except Exception:
+            pass
+
+        if isinstance(exc, ScraperHatasi):
+            raise
         raise ScraperHatasi(
             f"{baslik}: kaynak sayfası alınamadı: {exc}"
         ) from exc
 
-    content_type = response.headers.get(
-        "content-type",
-        "",
-    ).casefold()
+    return sonuc
+
+
+def _sonuc_olustur(
+    firma_id: str,
+    baslik: str,
+    url: str,
+    text: str,
+    content_type: str,
+) -> FirmaSonuc:
+    content_type = str(content_type or "").casefold()
 
     pairs = []
     page_text = ""
 
     if (
         "json" in content_type
-        or response.text.lstrip().startswith(("{", "["))
+        or text.lstrip().startswith(("{", "["))
     ):
         try:
-            payload = response.json()
+            payload = json.loads(text)
             pairs = _json_pairs(payload)
             page_text = json.dumps(
                 payload,
@@ -418,7 +494,7 @@ def cek_url(
             pairs = []
 
     if not pairs:
-        pairs, soup = _rows_from_html(response.text)
+        pairs, soup = _rows_from_html(text)
         page_text = soup.get_text(
             " ",
             strip=True,

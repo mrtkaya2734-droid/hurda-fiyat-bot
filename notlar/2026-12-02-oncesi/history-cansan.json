@@ -1,0 +1,180 @@
+{
+    "status": "success",
+    "data": [
+        {
+            "firma_id": "cansan",
+            "kalem": "DKP",
+            "fiyat": 17800,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:44"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Top Şiş",
+            "fiyat": 17600,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:46"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Bonus",
+            "fiyat": 17200,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:48"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "İmalat",
+            "fiyat": 16200,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:50"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Talaş Hurdası",
+            "fiyat": 12700,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:52"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "DKP",
+            "fiyat": 18000,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-05 13:27:30"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Top Şiş",
+            "fiyat": 17800,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-05 13:27:30"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Bonus",
+            "fiyat": 17400,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-05 13:27:30"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "İmalat",
+            "fiyat": 16400,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-05 13:27:30"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Talaş Hurdası",
+            "fiyat": 12800,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-05 13:27:30"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "DKP",
+            "fiyat": 18500,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-10 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Top Şiş",
+            "fiyat": 18300,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-10 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Bonus",
+            "fiyat": 17700,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-10 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "İmalat",
+            "fiyat": 16700,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-10 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Talaş Hurdası",
+            "fiyat": 13300,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-10 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "DKP",
+            "fiyat": 18900,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-13 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Top Şiş",
+            "fiyat": 18700,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-13 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Bonus",
+            "fiyat": 18000,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-13 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "İmalat",
+            "fiyat": 17000,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-13 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Talaş Hurdası",
+            "fiyat": 13800,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-13 12:35:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "DKP",
+            "fiyat": 19100,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-17 13:05:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Top Şiş",
+            "fiyat": 18900,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-17 13:05:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Bonus",
+            "fiyat": 18200,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-17 13:05:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "İmalat",
+            "fiyat": 17200,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-17 13:05:38"
+        },
+        {
+            "firma_id": "cansan",
+            "kalem": "Talaş Hurdası",
+            "fiyat": 14500,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-17 13:05:38"
+        }
+    ]
+}

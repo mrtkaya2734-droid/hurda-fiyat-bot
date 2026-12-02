@@ -1550,6 +1550,14 @@ def kalem_kanonik_adi(value):
 
 def gecmis_indeksi(data):
     """(firma, kalem) -> zamana göre sıralı [(zaman, fiyat)]. Tek geçişte kurulur."""
+    return {
+        anahtar: [(z, d) for z, d, _ in kayitlar]
+        for anahtar, kayitlar in gecmis_kaynak_indeksi(data).items()
+    }
+
+
+def gecmis_kaynak_indeksi(data):
+    """gecmis_indeksi ile aynı; her kayıtta kaynağın o anki fiyat tarihi de var."""
     indeks = {}
 
     for item in data.get("history", []):
@@ -1570,10 +1578,12 @@ def gecmis_indeksi(data):
             str(item.get("firma_id", "")).strip().casefold(),
             kalem_kanonik_adi(item.get("kalem", "")).casefold(),
         )
-        indeks.setdefault(anahtar, []).append((zaman, deger))
+        indeks.setdefault(anahtar, []).append(
+            (zaman, deger, str(item.get("fiyat_tarihi") or "")[:10])
+        )
 
     for kayitlar in indeks.values():
-        kayitlar.sort(key=lambda pair: pair[0])
+        kayitlar.sort(key=lambda kayit: kayit[0])
 
     return indeks
 
@@ -2647,7 +2657,11 @@ def en_yuksek_isaretle(sonuc):
 def fiyat_verilerini_olustur():
 
     data = load_data()
-    gecmis_idx = gecmis_indeksi(data)
+    kaynak_idx = gecmis_kaynak_indeksi(data)
+    gecmis_idx = {
+        anahtar: [(z, d) for z, d, _ in kayitlar]
+        for anahtar, kayitlar in kaynak_idx.items()
+    }
 
     sonuc = []
 
@@ -2908,11 +2922,25 @@ def fiyat_verilerini_olustur():
             )
             gecerli_tarih = kaynak_tarihi
             son_degisim_zamani = None
-            for sira in range(len(kayitlar_dun) - 1, 0, -1):
-                if round(kayitlar_dun[sira][1]) != round(kayitlar_dun[sira - 1][1]):
-                    son_degisim_zamani = kayitlar_dun[sira][0]
+            kaynak_da_guncelledi = False
+            kayitlar_kaynak = kaynak_idx.get(
+                (
+                    str(firma_id or "").strip().casefold(),
+                    kalem_kanonik_adi(kalem).casefold(),
+                ),
+                [],
+            )
+            for sira in range(len(kayitlar_kaynak) - 1, 0, -1):
+                if round(kayitlar_kaynak[sira][1]) != round(kayitlar_kaynak[sira - 1][1]):
+                    son_degisim_zamani = kayitlar_kaynak[sira][0]
+                    # Kaynak fiyatla birlikte kendi tarihini de ilerletmişse
+                    # (Diler: 06.11 -> 25.11) o tarih doğrudur; bizim değişimi
+                    # geç fark ettiğimiz gün (29.11) yazılmaz.
+                    once = kayitlar_kaynak[sira - 1][2]
+                    simdi_t = kayitlar_kaynak[sira][2]
+                    kaynak_da_guncelledi = bool(once and simdi_t and simdi_t > once)
                     break
-            if son_degisim_zamani is not None:
+            if son_degisim_zamani is not None and not kaynak_da_guncelledi:
                 degisim_gunu = son_degisim_zamani.date().isoformat()
                 if not gecerli_tarih or str(gecerli_tarih)[:10] < degisim_gunu:
                     gecerli_tarih = degisim_gunu
@@ -2935,12 +2963,15 @@ def fiyat_verilerini_olustur():
                     "durum": kaynak_tipi,
                     "otomatik_fiyat": otomatik,
                     "manuel_fiyat": manuel,
+                    # Elle girilen fiyat kaynağın fiyatıyla aynıysa (Silvan)
+                    # tarih, girildiği gün değil kaynağın yayın tarihidir.
                     "fiyat_tarihi": (
                         (
                             str(bilgi.get("guncelleme") or "")[:10]
                             or now_istanbul().strftime("%Y-%m-%d")
                         )
                         if manuel is not None
+                        and not (manuel == otomatik and gecerli_tarih)
                         else gecerli_tarih
                     ),
                     "kaynak_tarihi": kaynak_tarihi,

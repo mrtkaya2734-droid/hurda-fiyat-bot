@@ -1,0 +1,117 @@
+{
+    "status": "success",
+    "data": [
+        {
+            "firma_id": "colakoglu",
+            "kalem": "DKP",
+            "fiyat": 19105,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:24"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "EKSTRA",
+            "fiyat": 18580,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:25"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "1.GRUP",
+            "fiyat": 18440,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:27"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "2.GRUP",
+            "fiyat": 18370,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:29"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "TALAŞ",
+            "fiyat": 16920,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 18:48:31"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "DKP",
+            "fiyat": 19555,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:44"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "EKSTRA",
+            "fiyat": 19030,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:44"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "1.GRUP",
+            "fiyat": 18890,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:44"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "2.GRUP",
+            "fiyat": 18820,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:44"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "TALAŞ",
+            "fiyat": 17370,
+            "fiyat_tarihi": "2026-11-06",
+            "tarih": "2026-11-06 21:47:44"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "DKP",
+            "fiyat": 19855,
+            "fiyat_tarihi": "2026-11-16",
+            "tarih": "2026-11-16 00:05:37"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "DKP",
+            "fiyat": 20355,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 00:05:37"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "EKSTRA",
+            "fiyat": 19530,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 00:05:37"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "1.GRUP",
+            "fiyat": 19390,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 00:05:37"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "2.GRUP",
+            "fiyat": 19320,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 00:05:37"
+        },
+        {
+            "firma_id": "colakoglu",
+            "kalem": "TALAŞ",
+            "fiyat": 17870,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 00:05:37"
+        }
+    ]
+}

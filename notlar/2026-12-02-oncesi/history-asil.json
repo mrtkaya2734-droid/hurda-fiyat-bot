@@ -1,0 +1,117 @@
+{
+    "status": "success",
+    "data": [
+        {
+            "firma_id": "asil",
+            "kalem": "DKP",
+            "fiyat": 20000,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 17:32:41"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "Bonus",
+            "fiyat": 19605,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 17:32:42"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "Ekstra",
+            "fiyat": 18750,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 17:32:43"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "1. Sınıf",
+            "fiyat": 18240,
+            "fiyat_tarihi": null,
+            "tarih": "2026-10-01 17:32:44"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "DKP",
+            "fiyat": 20550,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-06 21:47:45"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "Bonus",
+            "fiyat": 20155,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-06 21:47:45"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "Ekstra",
+            "fiyat": 19300,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-06 21:47:45"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "1. Sınıf",
+            "fiyat": 18790,
+            "fiyat_tarihi": null,
+            "tarih": "2026-11-06 21:47:45"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "DKP",
+            "fiyat": 20850,
+            "fiyat_tarihi": "2026-11-16",
+            "tarih": "2026-11-16 09:35:39"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "Bonus",
+            "fiyat": 20455,
+            "fiyat_tarihi": "2026-11-16",
+            "tarih": "2026-11-16 09:35:39"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "Ekstra",
+            "fiyat": 19450,
+            "fiyat_tarihi": "2026-11-16",
+            "tarih": "2026-11-16 09:35:39"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "1. Sınıf",
+            "fiyat": 18940,
+            "fiyat_tarihi": "2026-11-16",
+            "tarih": "2026-11-16 09:35:39"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "DKP",
+            "fiyat": 21200,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 09:05:37"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "Bonus",
+            "fiyat": 20805,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 09:05:37"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "Ekstra",
+            "fiyat": 19800,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 09:05:37"
+        },
+        {
+            "firma_id": "asil",
+            "kalem": "1. Sınıf",
+            "fiyat": 19290,
+            "fiyat_tarihi": "2026-11-25",
+            "tarih": "2026-11-25 09:05:37"
+        }
+    ]
+}

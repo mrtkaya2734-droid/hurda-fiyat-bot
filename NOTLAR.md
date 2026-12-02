@@ -1,0 +1,178 @@
+# Çalışma notları ve geri dönüş noktaları
+
+Her düzeltmeden önce buraya bir geri dönüş noktası yazılır. Bir şey bozulursa
+aşağıdaki "Nasıl geri alınır" adımlarıyla o noktaya dönülür.
+
+## Nasıl geri alınır
+
+**Kod:** GitHub'da ilgili pull request sayfasında **Revert** düğmesine basıp
+açılan geri alma PR'ını birleştirin. Ya da komut satırından birleştirme
+commit'ini geri alın:
+
+```bash
+git revert -m 1 <birleştirme-commit-sha>
+```
+
+Render, `main` güncellenince eski kodu kendiliğinden yeniden yayınlar.
+
+**Veri:** Uygulama Supabase'e günde iki kez otomatik yedek alır
+(`backups/data-YYYYMMDD-a.json` ve `-p.json`). Admin panelinde
+**Veri yedekleri** sayfasından (`/admin/data-backups`) en son yedeğe
+dönülebilir. Ayrıca her geri dönüş noktasının klasöründe, değişiklikten hemen
+önce canlı siteden alınmış fiyat ve geçmiş kopyaları durur.
+
+---
+
+## 2026-12-02 — Çolakoğlu: fazladan satır ve Ekstra fiyatı (PR #46, birleşti)
+
+- **Önceki main:** `828ae3c` · **Sonraki main:** `ae9befa`
+- Sorun: Kartta fazladan "## Güncel yerli hurda alım fiyatlari" satırı vardı.
+  Ekstra 19.530 yerine eski 19.030 görünüyordu ("dün -500").
+- Sebep 1: Yedek okuma yolunda (r.jina.ai) fiyat adından önce yazıyor.
+  Kod adı üst satırdan aldığı için başlık DKP'nin fiyatını aldı, diğer cinsler
+  bir kaydı.
+- Sebep 2: Ekstra hem `Ekstra` (06.11'den kalma) hem `EKSTRA` adıyla
+  tutuluyordu.
+- Çözüm: Ayrıştırıcı adın yönünü tespit ediyor. Çolakoğlu adları
+  birleştiriliyor. Kaymış geçmiş kayıtları ve başlık kalemi siliniyor.
+- Sonuç canlıda doğrulandı: DKP 20.355 · EKSTRA 19.530 · 1.GRUP 19.390 ·
+  2.GRUP 19.320 · TALAŞ 17.870, hepsinde +500.
+
+## 2026-12-02 — Kaynakla uyuşmayan 3 nokta (geri dönüş noktası)
+
+- **Geri dönüş noktası (değişiklikten önceki main):** `ae9befa`
+- **Değişiklik öncesi canlı veri kopyası:** `notlar/2026-12-02-oncesi/`
+  (`prices.json` ve her firma için `history-<firma>.json`).
+
+Yapılacaklar ve değişiklik öncesi değerler:
+
+1. **Silvan, "Büyük Parça İskontosu":** Sitede 19.100 TL/Ton görünüyordu
+   (otomatik 19.100, elle 19.100, tarih 2026-11-28). Geçmişi: 15.11 12.500,
+   23.11 19.100. Kaynakta bu bir fiyat değil, **1.500 TL indirim**.
+   Kalem fiyat listesinden kaldırılıp gizlenecek (admin panelindeki "sil" ile
+   aynı işlem). Kalemin geçmişi silinmeyecek. Geri getirmek için admin
+   panelinden aynı adla elle fiyat girmek yeterli.
+   - Silvan değişimleri: Sitede +1.250 / +1.250 / +1.450 / +1.950 / +1.050
+     görünüyordu, kaynakta hepsi +500. 18.11.2026 fiyatları geçmişe hiç
+     girmediği için fark 01.10 fiyatlarına göre hesaplanıyordu. Kaynağın
+     yayınladığı 18.11 tablosu geçmişe eklenecek: DKP 19.850, EKSTRA OCAKLIK
+     19.250, 1.GRUP 18.850, 2.GRUP 18.350, 3.GRUP 14.950. Eklenen kayıtların
+     zamanı `2026-11-18 12:00:00`, geri almak için bu kayıtları silmek yeterli.
+   - Silvan tarihi: Kart 30.11 diyordu, kaynak 25.11. Elle girilen fiyat
+     kaynağın fiyatıyla aynıysa kaynağın tarihi gösterilecek.
+2. **Diler, tarih:** Kartta 29.11 yazıyordu, kaynakta 25 Kasım 2026. Fiyatlar
+   doğruydu (DKP 19.600, Ekstra 19.500, 1. Kalite 18.700, 2. Kalite 17.900,
+   3. Kalite 16.250). Bot değişimi 29.11'de fark etmiş. "Son değişim günü"
+   kuralı (Asil Çelik için konmuştu: Asil fiyatı değiştirip sayfadaki tarihi
+   güncellemiyordu) kaynağın tarihini ezmişti. Bundan sonra kaynak fiyatla
+   birlikte tarihini de güncellemişse kaynağın tarihi gösterilecek. Asil'deki
+   davranış aynen kalacak.
+3. **Kroman, "BONUS\*\*":** Yıldızlar kaynak sayfadaki dipnot işareti.
+   Kalem adı "BONUS" olacak. Fiyat 19.600 değişmiyor. Eski adla tutulan
+   kayıtlar açılıştaki veri bakımında yeni adla birleşecek.
+
+Ayrıca not: Silvan'ın kaynağı (bimelmetal.com) botun kimliğini
+("HurdaFiyatBot/2.0") 403 ile reddediyor, tarayıcı kimliğiyle sayfa açılıyor.
+Bu yüzden Silvan otomatik güncellenemiyor olabilir. Bu düzeltmede bu konuya
+dokunulmadı.
+
+## 2026-12-02 — Harici kaynaklar: en güncel kaynak ve Silvan 403 (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `ae9befa` (main). Bu adım, yukarıdaki 3 düzeltmeyle
+  aynı PR'da (#47). Değişiklik öncesi veri: `notlar/2026-12-02-oncesi/`.
+- Kapsam yalnızca harici kaynaklar. Fabrikanın kendi sitesinden çekilenlere
+  (Çolakoğlu, Kroman, Erdemir, İsdemir, Asil, Hasçelik, Kardemir)
+  dokunulmadı.
+- Fabrikaların kendi sitelerinde (cansan.com.tr, ekinciler.com,
+  toscelik.com.tr) hurda fiyatı yok. Karşılaştırma:
+
+| Firma | Hammadde Piyasası | Bimel Metal | Karar |
+|---|---|---|---|
+| Silvan | 01.12 (Bimel'in kopyası, DKP 20.355 hatalı) | 25.11, asıl kaynak | Bimel |
+| Cansan | 17.11, DKP 19.100 | 03.12, DKP 19.600 | İkisi de çekilir, yeni tarihli kullanılır |
+| Diler | 25.11 | 25.11, aynı fiyatlar | İkisi de çekilir, yeni tarihli kullanılır |
+| Ekinciler | 20.11 | sayfa yok | değişmedi |
+| Toş Çelik | 02.12 | sayfa yok | değişmedi |
+
+Değişiklik öncesi değerler:
+- **Silvan:** Kaynak `bimelmetal.com/silvan-steel-hurda-fiyatlari.html`. Bot
+  "HurdaFiyatBot/2.0" kimliğiyle 403 alıyordu, robots.txt sayfaya izin
+  veriyor. Tüm kalemlerde elle girilen fiyat otomatikle aynıydı: DKP 20.350,
+  EKSTRA OCAKLIK 19.750, 1.GRUP 19.350, 2.GRUP 18.850, 3.GRUP 15.450,
+  TOP DEMİR 19.750. Elle girilen değerler kaldırılıp otomatiğe alınacak
+  (değerler aynı olduğu için ekranda fiyat değişmez). Geri almak için admin
+  panelinden elle fiyat girmek yeterli.
+- **Cansan:** Kaynak `hammaddepiyasasi.com/fabrika/cansan`, 17.11.2026:
+  DKP 19.100, Top Şiş 18.900, Bonus 18.200, İmalat 17.200, Talaş Hurdası
+  14.500.
+- **Diler:** Kaynak `hammaddepiyasasi.com/fabrika/diler`, 25.11.2026:
+  DKP 19.600, Ekstra 19.500, 1. Kalite 18.700, 2. Kalite 17.900,
+  3. Kalite 16.250.
+- Bimel kalem adları sitedeki kayıtlı adlara eşlenir (Cansan: TOP SİS ->
+  Top Şiş, TALAŞ -> Talaş Hurdası ...; Diler: 1.GRUP -> 1. Kalite ...).
+  Böylece aynı kalem iki adla tutulmaz.
+- Bimel'e tarayıcı kimliğiyle ve her sayfa için en fazla saatte bir gidilir.
+
+Sonuç (canlı verinin kopyasında, eski kodla karşılaştırmalı):
+- Silvan: Bimel'den otomatik çekiliyor (403 çözüldü). Değişimler +500,
+  tarih 25.11, iskonto satırı yok.
+- Cansan: Bimel'deki 03.12.2026 listesine geçti. DKP 19.600 (+500), Top Şiş
+  19.400, Bonus 18.600, İmalat 17.600, Talaş Hurdası 15.500 (+1.000). Yeni
+  kalem: Ekstra 12.400 (Bimel'de var, Hammadde Piyasası'nda yok).
+- Diler: Fiyatlar aynı, tarih 25.11, kaynak Bimel.
+- Kroman: BONUS.
+- Çolakoğlu, Ekinciler, Erdemir, İsdemir, Asil, Hasçelik, Kardemir,
+  Toş Çelik: birebir aynı.
+
+## 2026-12-02 — Harici kaynaklarda yedek yol (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `08f7c44` (bu dalda, harici kaynak değişikliği
+  sonrası) ve `ae9befa` (main). Hepsi PR #47 içinde.
+- Amaç: Bimel ya da Hammadde Piyasası engellerse (403 vb.) verinin başka
+  yoldan gelmesi ve en doğru verinin seçilmesi.
+- Kaynak önceliği (Silvan, Cansan, Diler):
+  1. Bimel, doğrudan (asıl kaynak).
+  2. Bimel, aktarım servisi üzerinden (r.jina.ai, ham HTML). Aynı veri, başka
+     sunucudan. 02.12'de üç sayfada da doğrudan okumayla birebir aynı çıktı.
+  3. Hammadde Piyasası (ikincil kopya). Yalnızca Bimel'e hiçbir yoldan
+     ulaşılamazsa, ya da Hammadde'de gerçekten yeni bir liste varsa kullanılır.
+     Yeni liste: tarihi daha yeni ve ortak kalemlerin en az yarısında fiyat
+     değişmiş. Silvan'da Hammadde yanlış bir 5 TL değişim yazıp tarihini 01.12
+     yapmıştı, bu kural o tür hatayı eler.
+  4. Hiçbiri olmazsa eski fiyatlar korunur, admin paneline hata bildirimi
+     düşer (mevcut davranış).
+- Bimel doğrudan engellerse bir süre doğrudan denenmez, aktarım yolu
+  kullanılır. Yedek yola geçişte ve asıl kaynak geri geldiğinde admin
+  paneline bir kez bildirim düşer.
+- Hammadde Piyasası sayfaları (Ekinciler, Toş Çelik ve Cansan'ın ikinci
+  kaynağı) engellenirse de aktarım yolu denenir. Yalnızca hata durumunda
+  devreye girer, normal çekim değişmez.
+- Fabrikanın kendi sitesinden çekilenlere dokunulmadı.
+
+Son hali (yedek yollar), her adım hemen, aynı turda denenir:
+
+| Sıra | Bimel kaynaklı (Silvan, Cansan, Diler) | Hammadde kaynaklı (Ekinciler, Toş Çelik) |
+|---|---|---|
+| 1 | Bimel doğrudan (tarayıcı kimliği) | Hammadde doğrudan |
+| 2 | 403/429 gelirse hemen tam tarayıcı başlıklarıyla bir kez daha | Aktarım servisi (r.jina.ai) |
+| 3 | Aktarım servisi (r.jina.ai), geçici hatada 2 sn sonra bir kez daha | Google çeviri sunucusu (adlar kayıtlı adlarla uyuşmalı) |
+| 4 | Google çeviri sunucusu (adlar kayıtlı adlarla uyuşmalı) | Kayıtlı fiyatlar korunur |
+| 5 | Hammadde Piyasası (yalnızca kayıtlı fiyatlarla aynıysa ya da gerçekten yeni listeyse) | |
+| 6 | Kayıtlı fiyatlar korunur, sonraki turda yeniden denenir | |
+
+- Render ücretsiz plan: Bimel ve Cansan/Diler'in Hammadde kontrolü en fazla
+  saatte bir yapılır. Silvan'ın Hammadde'si yalnızca Bimel'e hiçbir yoldan
+  ulaşılamazsa istenir. Normal turda 5 istek, aynı saatteki sonraki turlarda 0.
+  Bimel sayfası okurken bellek tepe noktası yaklaşık 4 MB. Yedek yollar
+  yalnızca hata durumunda çalışır.
+- Bimel doğrudan engellerse 1 saatten başlayıp en fazla 6 saate uzayan
+  aralıklarla yeniden denenir, engel kalkınca kendiliğinden geri dönülür.
+  Geçişlerde admin paneline bir kez bilgi düşer, hiçbir adım insan
+  müdahalesi gerektirmez.
+- Hammadde Piyasası sayfalarının "Son güncelleme" tarihi artık okunuyor
+  (Cansan 17.11, Ekinciler 20.11, Toş Çelik 02.12). Koruma kuralı bu tarihe
+  dayanıyor.
+- Denenen senaryolar: normal, Bimel 403, Bimel 403 + aktarım kapalı, Google
+  adları çevirirse, Bimel tamamen kapalı, Hammadde 403 + aktarım kapalı, her
+  şey kapalı. Hepsinde ya doğru veri geldi ya da kayıtlı doğru fiyatlar
+  korundu. Hiçbirinde eski ya da hatalı veri yazılmadı.
