@@ -500,3 +500,11 @@ Sonuç (yerelde; işlev testi 26/26, CSP ihlali / JS hatası yok):
   çağırır; PR #49 sonrası 403 veren demo iş akışı yeniden üretiyor.
 - Sonuç: push (allowlist/ayrık gönderim/hata düşürme), admin kilidi, gövde
   sınırı ve demo yerelde doğrulandı; tam işlev testi 26/26.
+
+## 2026-12-02 — PR #54 canlıda (main `5b21994`); 2. güvenlik turu (geri dönüş noktası)
+
+- PR #54 canlı: push rastgele/iç ağ adreslerini reddediyor (400), parçalı
+  2 MB → 413; işlev 18/18, güvenlik 18/18, 12/12 firma kaynağıyla aynı.
+  (PR #53 LME/tasarım da bu sürümde doğrulandı.)
+- **Geri dönüş noktası:** `5b21994` (main).
+- Bu tur: 4-5-6 ve düşük maddeler.
