@@ -85,17 +85,26 @@ bellek.arena_sinirla(2)
 # =========================================================
 
 ADMIN_USER = os.getenv("ADMIN_USER", "admin")
-ADMIN_PASS = os.getenv("ADMIN_PASS", "hurda123")
+
+# Kodda sabit şifre yok (depo herkese açık). Öncelik: admin panelinden
+# belirlenen şifre (data.json "admin_auth"), sonra ADMIN_PASS. İkisi de yoksa
+# her açılışta tahmin edilemez bir geçici şifre üretilir ve yalnızca sunucu
+# kayıtlarına (Render logları) yazılır; panel kilitli kalmaz.
+ADMIN_PASS = os.getenv("ADMIN_PASS", "").strip()
+ADMIN_SIFRE_GECICI = not ADMIN_PASS
+
+if ADMIN_SIFRE_GECICI:
+    ADMIN_PASS = secrets.token_urlsafe(18)
+    print(
+        "UYARI: ADMIN_PASS tanımlı değil. Admin panelinden şifre belirlenmediyse "
+        f"bu açılış için geçici şifre: {ADMIN_PASS} (kullanıcı: {ADMIN_USER}). "
+        "Her açılışta değişir; Render'da ADMIN_PASS tanımlayın ya da panelden "
+        "şifre belirleyin. Panelden şifre belirlendiyse bu şifre geçersizdir."
+    )
 
 STALE_MINUTES = 1440
 
 security = HTTPBasic()
-
-if ADMIN_PASS == "hurda123":
-    print(
-        "UYARI: ADMIN_PASS ortam değişkeni tanımlı değil, "
-        "varsayılan admin şifresi kullanılıyor!"
-    )
 
 
 # =========================================================
@@ -1681,6 +1690,16 @@ ADMIN_COOKIE = "hurda_admin"
 
 
 def istemci_ip(request):
+    """
+    Ziyaretçinin gerçek adresi. Render, Cloudflare arkasında çalışıyor;
+    Cloudflare'in yazdığı CF-Connecting-IP / True-Client-IP başlığını ziyaretçi
+    değiştiremez. X-Forwarded-For'un ilk değeri ise ziyaretçinin kendi
+    gönderdiği değer olabilir; yalnızca bu başlıklar yoksa kullanılır.
+    """
+    for baslik in ("cf-connecting-ip", "true-client-ip"):
+        deger = request.headers.get(baslik, "").strip()
+        if deger:
+            return deger[:64]
     ileri = request.headers.get("x-forwarded-for", "")
     if ileri:
         return ileri.split(",")[0].strip()[:64]
@@ -3365,9 +3384,14 @@ async def lifespan(app):
         )
 
 
+# /docs, /redoc ve /openapi.json kapalı: admin dahil tüm adresleri ve
+# parametrelerini herkese listeliyordu.
 app = FastAPI(
     title="Hurda Fiyatları",
     lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 
 
@@ -4466,6 +4490,11 @@ def robots_txt():
             "Disallow: /system-status\n"
             "Disallow: /history\n"
             "Disallow: /compare\n"
+            "Disallow: /prices\n"
+            "Disallow: /today-changes\n"
+            "Disallow: /currency\n"
+            "Disallow: /lme\n"
+            "Disallow: /push/\n"
         ),
         media_type="text/plain",
     )
@@ -4693,6 +4722,136 @@ async def reklam_gorsel_onbellegi(request: Request, call_next):
     cevap = await call_next(request)
     if request.url.path.startswith("/static/ads/") and cevap.status_code == 200:
         cevap.headers["Cache-Control"] = "public, max-age=604800, immutable"
+    return cevap
+
+
+# =========================================================
+# GÜVENLİK: başlıklar, veri servisleri, hız sınırı, istek boyutu
+# =========================================================
+# Hepsi bellekte, istek başına birkaç mikrosaniye; Render'a yük getirmez.
+
+GUVENLIK_BASLIKLARI = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Strict-Transport-Security": "max-age=31536000",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    # Satır içi betiklere dokunmaz; yalnızca başka sitelere gömülmeyi,
+    # <base>/<object> ile sayfanın kaçırılmasını ve formların dışarı
+    # gönderilmesini engeller.
+    "Content-Security-Policy": (
+        "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+    ),
+}
+
+# Sitenin kendi sayfasının kullandığı veri servisleri.
+VERI_YOLLARI = ("/prices", "/history", "/compare", "/today-changes", "/currency", "/lme", "/push/")
+
+# Bilinen veri çekme araçları. Arama motorları ve paylaşım önizlemeleri
+# (Googlebot, WhatsApp, facebookexternalhit, Telegram...) bu listede yok.
+VERI_CEKICI_RE = re.compile(
+    r"python-requests|python-urllib|aiohttp|httpx|curl/|wget|scrapy|go-http-client|"
+    r"okhttp|java/|libwww|node-fetch|axios|postmanruntime|headlesschrome|phantomjs|"
+    r"apache-httpclient|guzzlehttp|mechanize|httpie|colly|crawler4j",
+    re.IGNORECASE,
+)
+
+# Adres başına dakikalık sınırlar. Mobil operatörlerde çok kullanıcı aynı
+# adresi paylaşabildiği için cömert tutuldu; toplu çekimi ve basit saldırıyı durdurur.
+HIZ_SINIRI = {"veri": 120, "sayfa": 60}
+_hiz_sayac = {}
+_hiz_kilit = threading.Lock()
+
+# İstek gövdesi sınırı (belleği doldurmaya yönelik dev istekler).
+ADMIN_GOVDE_SINIRI = 15 * 1024 * 1024  # reklam görseli yükleme
+GOVDE_SINIRI = 64 * 1024
+
+
+def _hiz_asildi_mi(ip, grup):
+    pencere = int(time.time() // 60)
+    anahtar = (ip, grup)
+    with _hiz_kilit:
+        if len(_hiz_sayac) > 20000:
+            for k in [k for k, v in _hiz_sayac.items() if v[0] != pencere]:
+                del _hiz_sayac[k]
+        kayit = _hiz_sayac.get(anahtar)
+        if not kayit or kayit[0] != pencere:
+            kayit = [pencere, 0]
+            _hiz_sayac[anahtar] = kayit
+        kayit[1] += 1
+        return kayit[1] > HIZ_SINIRI[grup]
+
+
+def _ayni_siteden_mi(request):
+    """İstek sitenin kendi sayfasından mı geldi? (Tarayıcılar bunu kendisi yazar.)"""
+    site = request.headers.get("sec-fetch-site", "").lower()
+    if site in ("same-origin", "none"):
+        return True
+    host = (request.url.hostname or "").lower()
+    for baslik in ("origin", "referer"):
+        deger = request.headers.get(baslik, "")
+        if deger:
+            return (urllib.parse.urlparse(deger).hostname or "").lower() == host
+    return False
+
+
+def _baska_siteden_mi(request):
+    """Origin/Referer başka bir siteyi gösteriyorsa True (admin işlemleri için)."""
+    host = (request.url.hostname or "").lower()
+    for baslik in ("origin", "referer"):
+        deger = request.headers.get(baslik, "")
+        if deger:
+            return (urllib.parse.urlparse(deger).hostname or "").lower() != host
+    return False
+
+
+def _guvenlik_cevabi(kod, mesaj, ek_basliklar=None):
+    from fastapi.responses import JSONResponse
+
+    cevap = JSONResponse({"detail": mesaj}, status_code=kod, headers=ek_basliklar or {})
+    cevap.headers.update(GUVENLIK_BASLIKLARI)
+    return cevap
+
+
+@app.middleware("http")
+async def guvenlik_katmani(request: Request, call_next):
+    yol = request.url.path
+    yontem = request.method.upper()
+    ip = istemci_ip(request)
+    ua = request.headers.get("user-agent", "")
+    admin = yol.startswith("/admin")
+    veri = yol.startswith(VERI_YOLLARI)
+    ana_sayfa = yol == "/"
+
+    # Belleği doldurmaya yönelik dev istekler.
+    try:
+        boyut = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        boyut = 0
+    if boyut > (ADMIN_GOVDE_SINIRI if admin else GOVDE_SINIRI):
+        return _guvenlik_cevabi(413, "İstek çok büyük.")
+
+    # Admin işlemleri başka bir siteden tetiklenemez.
+    if admin and yontem not in ("GET", "HEAD") and _baska_siteden_mi(request):
+        return _guvenlik_cevabi(403, "Bu işlem yalnızca admin panelinden yapılabilir.")
+
+    if veri or ana_sayfa:
+        # Bilinen veri çekme araçları (curl, python, scrapy...).
+        if VERI_CEKICI_RE.search(ua) or (veri and not ua.strip()):
+            return _guvenlik_cevabi(403, "Otomatik erişime kapalıdır.")
+
+        # Veri servisleri yalnızca sitenin kendi sayfasından.
+        if veri and not _ayni_siteden_mi(request):
+            return _guvenlik_cevabi(403, "Bu veri yalnızca site üzerinden görüntülenebilir.")
+
+        if _hiz_asildi_mi(ip, "veri" if veri else "sayfa"):
+            return _guvenlik_cevabi(
+                429, "Çok fazla istek. Lütfen biraz sonra tekrar deneyin.", {"Retry-After": "60"}
+            )
+
+    cevap = await call_next(request)
+    for ad, deger in GUVENLIK_BASLIKLARI.items():
+        cevap.headers.setdefault(ad, deger)
     return cevap
 
 
@@ -6880,9 +7039,13 @@ def admin_panel(
     sifre_kaynagi = (
         "Panelden belirlendi"
         if (data.get("admin_auth") or {}).get("hash")
-        else ("VARSAYILAN (değiştirin!)" if ADMIN_PASS == "hurda123" else "Ortam değişkeni")
+        else (
+            "GEÇİCİ (her açılışta değişir; şifre belirleyin!)"
+            if ADMIN_SIFRE_GECICI
+            else "Ortam değişkeni"
+        )
     )
-    sifre_renk = "text-red-600" if sifre_kaynagi.startswith("VARSAYILAN") else "text-slate-900"
+    sifre_renk = "text-red-600" if sifre_kaynagi.startswith("GEÇİCİ") else "text-slate-900"
     guncelleme_durumu = "ÇALIŞIYOR" if _GUNCELLEME_KILIDI.locked() else "BEKLİYOR"
     supabase_durumu = (
         ("SENKRON" if storage_module._SUPABASE_DATA_SYNCED else "BEKLİYOR (yeniden denenecek)")

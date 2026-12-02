@@ -225,3 +225,57 @@ Sonuç:
   kapalıyken kayıtlı fiyatlar korundu.
 - Normal durumda ekrana giden veri önceki sürümle birebir aynı. Ek yollar
   yalnızca hata durumunda çalışır, Render'a normal turda ek yük yok.
+
+## 2026-12-02 — PR #48 canlıda; güvenlik sıkılaştırması (geri dönüş noktası)
+
+- PR #48 birleşti (main `ff580fb`), canlıda doğrulandı: 18:17 turunda 12
+  firma "güncel", Silvan/Cansan/Diler Bimel'le birebir aynı ve eksiksiz.
+- **Geri dönüş noktası:** `ff580fb` (main).
+- Güvenlik incelemesi bulguları (değişiklik öncesi):
+  - `/docs`, `/redoc`, `/openapi.json` herkese açık; admin dahil 43 adresi
+    listeliyor.
+  - Güvenlik başlıkları yok (X-Frame-Options, HSTS, nosniff, Referrer-Policy).
+  - `/prices`, `/history`, `/compare`, `/today-changes`, `/currency`, `/lme`
+    herkese JSON veriyor; tek komutla çekilebiliyor.
+  - Ziyaretçi adresi X-Forwarded-For'un ilk değerinden okunuyor (ziyaretçi
+    değiştirebilir); admin deneme sınırının adres başı kısmı atlatılabilir
+    (genel sınır 40/10 dk sürüyor).
+  - Kodda sabit bir varsayılan admin şifresi vardı (ADMIN_PASS tanımlı değilse ve
+    panelden değiştirilmediyse geçerli). Kullanıcıya soruldu, bu adımda
+    dokunulmadı.
+  - İyi olanlar: PBKDF2 şifre, imzalı oturum çerezi (HttpOnly, Secure,
+    SameSite=Strict), giriş deneme sınırı, push abone sınırı, depoda gizli
+    anahtar yok.
+- Yapılacaklar: belgeleri kapat; güvenlik başlıkları; veri servisleri
+  yalnızca sitenin kendi sayfasından (Sec-Fetch-Site / Origin / Referer);
+  bilinen veri çekme araçlarının (curl, python, scrapy...) engellenmesi
+  (Google, WhatsApp önizlemesi gibi meşru botlar serbest); adres başına
+  hız sınırı; gerçek adres Cloudflare başlığından; büyük istek sınırı;
+  admin işlemlerinde başka site kontrolü; robots.txt'ye veri servisleri.
+
+Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
+- 25 senaryonun hepsi beklendiği gibi: tarayıcı, Googlebot, WhatsApp
+  önizlemesi ve UptimeRobot geçiyor; curl/python/scrapy ana sayfada ve veri
+  servislerinde 403; veri servisleri sitenin kendi sayfasından (Sec-Fetch-Site
+  ya da Referer) 200, başlıksız/başka siteden 403; /docs, /redoc,
+  /openapi.json 404; 1 MB gövde 413; başka siteden admin POST 403; hız
+  sınırı 120'den sonra 429; sahte X-Forwarded-For ile sınır atlatılamıyor.
+- Gerçek Chromium (normal Chrome kimliği): ana sayfa açılıyor, /prices,
+  /currency, /lme 200, hiçbir istek engellenmedi, konsol hatası yok.
+  Başsız Chromium'un varsayılan kimliği ("HeadlessChrome") bilerek
+  engelleniyor (Puppeteer/Playwright ile veri çekme).
+- Not: Bu korumalar caydırıcıdır. Sayfadaki fiyatlar HTML'de görünür; tarayıcı
+  gibi davranan kararlı biri hız sınırı içinde yine okuyabilir.
+
+## 2026-12-02 — Varsayılan admin şifresi koddan kaldırıldı (PR #49'a eklendi)
+
+- Depo herkese açık; koddaki sabit varsayılan şifre herkes tarafından
+  görülebiliyordu. Git geçmişinde kalır; önemli olan artık çalışmaması.
+- Yeni davranış: ADMIN_PASS tanımlıysa o kullanılır; admin panelinden şifre
+  belirlendiyse (data.json "admin_auth") o kullanılır. İkisi de yoksa
+  sunucu her açılışta rastgele bir geçici şifre üretir ve yalnızca Render
+  kayıtlarına (loglarına) yazar. Eski varsayılan şifre hiçbir koşulda
+  çalışmaz; kullanıcı panelin dışında kalmaz.
+- Admin panelindeki "şifre kaynağı" satırı geçici şifrede kırmızı uyarı
+  gösterir.
+- **Geri dönüş noktası:** `ff580fb` (main).
