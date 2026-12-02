@@ -75,3 +75,40 @@ Ayrıca not: Silvan'ın kaynağı (bimelmetal.com) botun kimliğini
 ("HurdaFiyatBot/2.0") 403 ile reddediyor, tarayıcı kimliğiyle sayfa açılıyor.
 Bu yüzden Silvan otomatik güncellenemiyor olabilir. Bu düzeltmede bu konuya
 dokunulmadı.
+
+## 2026-12-02 — Harici kaynaklar: en güncel kaynak ve Silvan 403 (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `ae9befa` (main). Bu adım, yukarıdaki 3 düzeltmeyle
+  aynı PR'da (#47). Değişiklik öncesi veri: `notlar/2026-12-02-oncesi/`.
+- Kapsam yalnızca harici kaynaklar. Fabrikanın kendi sitesinden çekilenlere
+  (Çolakoğlu, Kroman, Erdemir, İsdemir, Asil, Hasçelik, Kardemir)
+  dokunulmadı.
+- Fabrikaların kendi sitelerinde (cansan.com.tr, ekinciler.com,
+  toscelik.com.tr) hurda fiyatı yok. Karşılaştırma:
+
+| Firma | Hammadde Piyasası | Bimel Metal | Karar |
+|---|---|---|---|
+| Silvan | 01.12 (Bimel'in kopyası, DKP 20.355 hatalı) | 25.11, asıl kaynak | Bimel |
+| Cansan | 17.11, DKP 19.100 | 03.12, DKP 19.600 | İkisi de çekilir, yeni tarihli kullanılır |
+| Diler | 25.11 | 25.11, aynı fiyatlar | İkisi de çekilir, yeni tarihli kullanılır |
+| Ekinciler | 20.11 | sayfa yok | değişmedi |
+| Toş Çelik | 02.12 | sayfa yok | değişmedi |
+
+Değişiklik öncesi değerler:
+- **Silvan:** Kaynak `bimelmetal.com/silvan-steel-hurda-fiyatlari.html`. Bot
+  "HurdaFiyatBot/2.0" kimliğiyle 403 alıyordu, robots.txt sayfaya izin
+  veriyor. Tüm kalemlerde elle girilen fiyat otomatikle aynıydı: DKP 20.350,
+  EKSTRA OCAKLIK 19.750, 1.GRUP 19.350, 2.GRUP 18.850, 3.GRUP 15.450,
+  TOP DEMİR 19.750. Elle girilen değerler kaldırılıp otomatiğe alınacak
+  (değerler aynı olduğu için ekranda fiyat değişmez). Geri almak için admin
+  panelinden elle fiyat girmek yeterli.
+- **Cansan:** Kaynak `hammaddepiyasasi.com/fabrika/cansan`, 17.11.2026:
+  DKP 19.100, Top Şiş 18.900, Bonus 18.200, İmalat 17.200, Talaş Hurdası
+  14.500.
+- **Diler:** Kaynak `hammaddepiyasasi.com/fabrika/diler`, 25.11.2026:
+  DKP 19.600, Ekstra 19.500, 1. Kalite 18.700, 2. Kalite 17.900,
+  3. Kalite 16.250.
+- Bimel kalem adları sitedeki kayıtlı adlara eşlenir (Cansan: TOP SİS ->
+  Top Şiş, TALAŞ -> Talaş Hurdası ...; Diler: 1.GRUP -> 1. Kalite ...).
+  Böylece aynı kalem iki adla tutulmaz.
+- Bimel'e tarayıcı kimliğiyle ve her sayfa için en fazla saatte bir gidilir.
