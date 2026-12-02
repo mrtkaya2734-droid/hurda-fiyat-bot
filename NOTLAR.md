@@ -478,3 +478,25 @@ Sonuç (yerelde; işlev testi 26/26, CSP ihlali / JS hatası yok):
   - Reklam görsellerinin açıklama metni: başlık yoksa "Reklam: alan adı"
     (alt metinsiz görsel 6 -> 0).
 - Not: Cansan'ın 03.12.2026 tarihi Bimel'in yayınladığı yürürlük tarihi.
+
+## 2026-12-02 — Güvenlik sıkılaştırma turu (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `53893b7` (main). Bu tur, dış bir güvenlik
+  incelemesinin bulgularını önem sırasına göre kapatır. Ayrıntılı istismar
+  tarifleri bilinçli olarak yazılmaz (depo herkese açık).
+- 1. iş (yüksek öncelik): Bildirim (push) servisinin dayanıklılığı.
+  - Abonelik adresi artık yalnızca bilinen gerçek bildirim servisleri için
+    kabul edilir (Google/FCM, Mozilla, Apple, Microsoft).
+  - Gönderim fiyat güncelleme kilidinin dışına, kendi kilidiyle ayrı bir iş
+    parçacığına taşınır; gönderim zaman aşımı kısaltılır; yönlendirme kapalı.
+  - Açılıştaki ilk fiyat turu arka planda çalışır (site hemen açılır).
+  - Art arda başarısız olan abonelik bir süre sonra düşürülür.
+
+- 2. iş (orta): Admin giriş kilidi. Herkesi kilitleyen genel sınır kaldırıldı;
+  yalnızca adres başına sınır kaldı (doğru şifreli yönetici artık kilitlenemez).
+- 3. iş (orta): İstek gövdesi boyut sınırı ASGI düzeyine taşındı; Content-Length
+  başlığı olmasa da (parçalı/chunked) uygulanır, gövde belleğe okunmadan reddedilir.
+- 7. iş (düşük): Demo üretici betiği veri uçlarını "site üzerinden" başlığıyla
+  çağırır; PR #49 sonrası 403 veren demo iş akışı yeniden üretiyor.
+- Sonuç: push (allowlist/ayrık gönderim/hata düşürme), admin kilidi, gövde
+  sınırı ve demo yerelde doğrulandı; tam işlev testi 26/26.

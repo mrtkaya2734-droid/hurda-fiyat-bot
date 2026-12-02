@@ -112,7 +112,7 @@ def sifrele(
     return salt + struct.pack(">I", 4096) + bytes([len(as_public)]) + as_public + sifreli
 
 
-def gonder(abonelik: dict, yuk: dict, vapid: dict, konu: str, zaman_asimi: int = 10):
+def gonder(abonelik: dict, yuk: dict, vapid: dict, konu: str, zaman_asimi: int = 5):
     """Bildirim gönderir. Dönüş: (basarili, abonelik_gecersiz_mi)."""
     endpoint = abonelik["endpoint"]
     anahtarlar = abonelik["keys"]
@@ -134,6 +134,9 @@ def gonder(abonelik: dict, yuk: dict, vapid: dict, konu: str, zaman_asimi: int =
             "Urgency": "normal",
         },
         timeout=zaman_asimi,
+        # Yönlendirme izlenmez: bildirim servisi sabit; aksi halde sunucu
+        # istenmeyen adreslere yönlendirilebilir.
+        allow_redirects=False,
     )
 
     if cevap.status_code in (404, 410):

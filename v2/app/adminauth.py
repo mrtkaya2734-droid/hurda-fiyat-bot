@@ -17,7 +17,6 @@ MIN_SIFRE_UZUNLUGU = 10
 _HATALAR = {}  # anahtar -> [zaman damgaları]
 _PENCERE = 600
 _IP_LIMIT = 5
-_GENEL_LIMIT = 40
 
 
 def _ozet(sifre: str, tuz: bytes) -> str:
@@ -100,12 +99,15 @@ def _temizle(anahtar: str) -> list:
 
 
 def engelli_mi(ip: str) -> bool:
-    return len(_temizle(ip)) >= _IP_LIMIT or len(_temizle("*")) >= _GENEL_LIMIT
+    # Yalnızca adres başına sınır. Genel ("*") sınır kaldırıldı: farklı
+    # adreslerden gelen çok sayıda deneme, doğru şifreli gerçek yöneticiyi de
+    # kilitleyebiliyordu (hizmet engelleme). Şifre PBKDF2 ile saklandığı ve
+    # her adres ayrı sınırlandığı için dağıtık deneme yine pahalı/yavaştır.
+    return len(_temizle(ip)) >= _IP_LIMIT
 
 
 def hata_kaydet(ip: str) -> None:
     _temizle(ip).append(time.time())
-    _temizle("*").append(time.time())
 
 
 def basari_sifirla(ip: str) -> None:
