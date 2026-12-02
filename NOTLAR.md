@@ -313,3 +313,14 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
   "+500" gösterimi değişmez.
 - Ayrıca: "geçici şifre" satırı yalnızca panelden şifre belirlenmemişse
   sunucu kayıtlarına yazılır (kullanıcı panelden şifre belirlemiş).
+
+## 2026-12-02 — PR #50 canlıda (main `4ae7436`)
+
+- Yeni sürüm 18:41:42'de açılış turunu çalıştırdı.
+- Canlı kontroller 17/17 geçti; 12 firma güncel; Silvan, Cansan, Diler
+  Bimel ile birebir aynı ve eksiksiz; gerçek tarayıcıda sayfa ve veri
+  istekleri sorunsuz.
+- Bildirim düzeltmesi admin panelinden doğrulanmalı: açılış turunda yalnızca
+  "HTTP 403 ... aktarım servisi" bildirimleri, yeni "fiyatları değişti"
+  bildirimi yok.
+- **Geri dönüş noktası:** `f61df9a` (PR #50 öncesi main).
