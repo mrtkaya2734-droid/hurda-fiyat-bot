@@ -434,3 +434,28 @@ başarısız istek yok):
   En Yüksek Fiyatlar, Veri Durumu, Son Değişimler, Fiyat Sıralaması, LME,
   döviz, tema, bildirim düğmesi, mobil görünüm (taşma yok), admin giriş,
   sekmeler, firma düzenleme, yedekler, değişim tanısı, şifre, sistem durumu.
+
+## 2026-12-02 — PR #52 canlıda (main `5467ec2`); LME incelemesi (geri dönüş noktası)
+
+- PR #52 canlıda 19:29: canlı işlev testi 18/18 (admin hariç), güvenlik
+  18/18, 12/12 firma kaynağıyla birebir aynı. LME ve döviz sağlayıcı
+  yazıları kalıyor (kullanıcı kararı).
+- **Geri dönüş noktası:** `5467ec2` (main).
+- LME incelemesi:
+  - lme.com resmî servisi (day-delayed) 403 / Cloudflare güvenlik doğrulaması
+    (CAPTCHA) veriyor; aşılmaya çalışılmadı (bilinçli bot engeli, LME verisi
+    lisanslı). LME'nin kendi sayfası ücretsiz veride "Data valid for 01 Dec
+    2026" gösteriyor.
+  - Westmetall resmî LME fiyatlarını aynı tarihle (01.12.2026) veriyor;
+    canlı sitedeki 6 metal Westmetall ile birebir aynı. Resmî fiyat için en
+    doğru ücretsiz kaynak.
+  - SMM (metal.com) 02.12 tarihli 3 aylık değerleri veriyor (alüminyum yok),
+    resmî kapanış değil; Westmetall ile aynı mertebede.
+  - HATA: Gün içi veri (MetalCharts) 30.11.2026 20:26'dan beri güncellenmiyor.
+    Sebep: ay dönünce kota sıfırlandığı hâlde kalan hak Kasım'ın son
+    değeriyle (≤5) hesaplanıyor, "hak bitti" deyip istek atılmıyordu.
+    Ayrıca 3 güne kadar eski veri "canlı" gösteriliyordu (01.12 resmî
+    fiyatın yanında 30.11 "canlı" veri).
+- Yapılacak: kota yenilenmesini düzelt; resmî fiyattan eski gün içi veriyi
+  gösterme; resmî kaynakta önce Westmetall, sonra lme.com (her zaman 403
+  veren istek önce denenmesin).
