@@ -52,6 +52,14 @@ Yapılacaklar ve değişiklik öncesi değerler:
    Kalem fiyat listesinden kaldırılıp gizlenecek (admin panelindeki "sil" ile
    aynı işlem). Kalemin geçmişi silinmeyecek. Geri getirmek için admin
    panelinden aynı adla elle fiyat girmek yeterli.
+   - Silvan değişimleri: Sitede +1.250 / +1.250 / +1.450 / +1.950 / +1.050
+     görünüyordu, kaynakta hepsi +500. 18.11.2026 fiyatları geçmişe hiç
+     girmediği için fark 01.10 fiyatlarına göre hesaplanıyordu. Kaynağın
+     yayınladığı 18.11 tablosu geçmişe eklenecek: DKP 19.850, EKSTRA OCAKLIK
+     19.250, 1.GRUP 18.850, 2.GRUP 18.350, 3.GRUP 14.950. Eklenen kayıtların
+     zamanı `2026-11-18 12:00:00`, geri almak için bu kayıtları silmek yeterli.
+   - Silvan tarihi: Kart 30.11 diyordu, kaynak 25.11. Elle girilen fiyat
+     kaynağın fiyatıyla aynıysa kaynağın tarihi gösterilecek.
 2. **Diler, tarih:** Kartta 29.11 yazıyordu, kaynakta 25 Kasım 2026. Fiyatlar
    doğruydu (DKP 19.600, Ekstra 19.500, 1. Kalite 18.700, 2. Kalite 17.900,
    3. Kalite 16.250). Bot değişimi 29.11'de fark etmiş. "Son değişim günü"

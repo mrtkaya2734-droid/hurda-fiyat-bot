@@ -1202,6 +1202,8 @@ def kalem_adi_temizle(deger):
     metin = _GORUNMEZ.sub("", metin)
     metin = " ".join(metin.split())
     metin = _FIYAT_GECMISI.sub("", metin).strip()
+    # Kaynaktaki dipnot işareti: Kroman 'BONUS**' -> 'BONUS'.
+    metin = re.sub(r"\s*\*+$", "", metin)
 
     cift = [(j, _jeton_anahtari(j)) for j in metin.split(" ")]
     cift = [c for c in cift if c[1]]
@@ -1381,6 +1383,69 @@ def colakoglu_kaymis_kayitlari_temizle(data):
     return degisti
 
 
+def iskonto_kalemlerini_gizle(data):
+    """
+    'Büyük Parça İskontosu' gibi indirim satırları fiyat değildir (Silvan'da
+    kaynak 1.500 TL indirim yazarken listede 19.100 TL/Ton görünüyordu).
+    Admin panelindeki silme ile aynı şekilde listeden kaldırılıp gizlenir;
+    geçmiş kayıtları silinmez.
+    """
+    degisti = False
+    gizli = data.setdefault("gizlenen_kalemler", {})
+
+    for firma_id, kalemler in (data.get("prices") or {}).items():
+        for ad in [a for a in kalemler if "iskonto" in _yazim_anahtari(a)]:
+            kalemler.pop(ad)
+            liste = gizli.setdefault(firma_id, [])
+            if ad not in liste:
+                liste.append(ad)
+            degisti = True
+
+    return degisti
+
+
+# Silvan'ın kaynağı 18.11.2026 tablosunu yayınlıyor ama bu güncelleme
+# geçmişe hiç girmemişti; değişimler 01.10 fiyatlarına göre hesaplanıyordu
+# (DKP +1.250 görünüyordu, kaynakta +500).
+SILVAN_18_KASIM = {
+    "DKP": 19850,
+    "EKSTRA OCAKLIK": 19250,
+    "1.GRUP": 18850,
+    "2.GRUP": 18350,
+    "3.GRUP": 14950,
+}
+
+
+def silvan_18_kasim_gecmisini_ekle(data):
+    firma = "silvan"
+    kalemler = (data.get("prices") or {}).get(firma) or {}
+    history = data.setdefault("history", [])
+    degisti = False
+
+    for kalem, fiyat in SILVAN_18_KASIM.items():
+        if kalem not in kalemler:
+            continue
+        var = any(
+            str(h.get("firma_id", "")).strip().casefold() == firma
+            and h.get("kalem") == kalem
+            and str(h.get("tarih", "")).startswith("2026-11-18")
+            for h in history
+        )
+        if not var:
+            history.append(
+                {
+                    "firma_id": firma,
+                    "kalem": kalem,
+                    "fiyat": fiyat,
+                    "fiyat_tarihi": "2026-11-18",
+                    "tarih": "2026-11-18 12:00:00",
+                }
+            )
+            degisti = True
+
+    return degisti
+
+
 def veriyi_duzelt(data):
     """
     Mevcut kayıtları temizler (idempotent). Değişiklik olduysa True döner.
@@ -1389,6 +1454,8 @@ def veriyi_duzelt(data):
     - Geçmişte aynı fiyatın art arda tekrarlarını tek kayda indirir.
     """
     degisti = colakoglu_yazimlarini_birlestir(data)
+    degisti = iskonto_kalemlerini_gizle(data) or degisti
+    degisti = silvan_18_kasim_gecmisini_ekle(data) or degisti
 
     prices = data.get("prices", {})
     for firma_id, kalemler in list(prices.items()):
