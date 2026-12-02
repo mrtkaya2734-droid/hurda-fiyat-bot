@@ -403,3 +403,34 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
   listesine kaynak bağlantısı eklenecek; ardından tüm işlevler (karşılaştırma,
   alarm, paylaşım, Excel/PDF, arama, grafikler, sıralamalar, LME, döviz,
   tema, admin) gerçek tarayıcıda test edilecek, bulunan hatalar düzeltilecek.
+
+Sonuç (yerelde gerçek Chromium ile 26/26 işlev testi; CSP ihlali, JS hatası,
+başarısız istek yok):
+- Kaynak bağlantıları herkese açık sitede yok: firma kartlarındaki
+  "Kaynak ↗" düğmesi ve yan menüdeki bağlantılar kaldırıldı (kutunun adı
+  "🕒 Veri Durumu"); /prices yanıtında "url" yok; Excel, PDF ve WhatsApp
+  metinlerinde kaynak adresi yok. Admin firma listesinde her firmanın
+  "Kaynak ↗" bağlantısı var (12/12).
+- Bulunan ve düzeltilen hatalar:
+  1. Firma Karşılaştır kalem adını birebir eşliyordu: DKP'de Kardemir
+     ("DKP Hurda") yoktu; yan menüdeki "Fiyat Sıralaması" ile farklı sonuç
+     veriyordu. Artık aynı gruplamayı kullanıyor, sayfadaki veriden
+     hesaplanıyor (sunucuya istek yok), firmanın kendi kalem adı gösteriliyor.
+     DKP: 12 firma, Kardemir 21.700 en üstte.
+  2. Fiyatlar 3 dakikada bir yenilenirken araç işleyicileri ilk yüklemedeki
+     veriyi kullanıyordu (hesaplayıcı eski fiyatla hesaplıyordu) ve seçim
+     kutuları her yenilemede sıfırlanıyordu. Artık güncel veri okunuyor,
+     seçimler korunuyor.
+  3. "Firma Karşılaştır" ya da "Fiyat Alarmı" açılınca yan menüdeki "Fiyat
+     geçmişi ve grafik" kutusu gizleniyor ve geri gelmiyordu. Düzeltildi.
+  4. Alarm eklenince/silinince yan menüdeki "Alarmlarım" kutusu
+     güncellenmiyordu. Düzeltildi.
+  5. Alarmda firma seçilince kalem listesi daralmıyordu (o firmada olmayan
+     kaleme alarm kurulabiliyordu). Artık yalnızca seçilen firmanın kalemleri.
+  6. Kullanılmayan admin kalıntısı manuelFiyatSil herkese açık sayfadan
+     kaldırıldı.
+- Çalıştığı doğrulananlar: özet kutuları, 12 kart ve Fiyat Gör, arama,
+  geçmiş grafiği, hesaplayıcı, alarm, Excel, PDF, WhatsApp (genel ve kart),
+  En Yüksek Fiyatlar, Veri Durumu, Son Değişimler, Fiyat Sıralaması, LME,
+  döviz, tema, bildirim düğmesi, mobil görünüm (taşma yok), admin giriş,
+  sekmeler, firma düzenleme, yedekler, değişim tanısı, şifre, sistem durumu.

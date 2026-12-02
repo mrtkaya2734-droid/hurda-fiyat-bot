@@ -4136,10 +4136,14 @@ def son_guncelleme_metni():
 )
 def get_prices():
 
+    # Firma kaynak adresleri herkese açık değildir (yalnızca admin panelinde).
     return {
         "status": "success",
         "son_guncelleme": son_guncelleme_metni(),
-        "data": fiyat_verilerini_olustur(),
+        "data": [
+            {k: v for k, v in firma.items() if k != "url"}
+            for firma in fiyat_verilerini_olustur()
+        ],
     }
 
 
@@ -7349,6 +7353,16 @@ BEKLİYOR
             else ""
         )
 
+        # Kaynak bağlantısı yalnızca admin panelinde (herkese açık sitede yok).
+        kaynak_url = str(firma.get("url") or "").strip()
+        kaynak_html = (
+            '<a href="' + esc(kaynak_url) + '" target="_blank" rel="noopener noreferrer" '
+            'title="' + esc(kaynak_url) + '" '
+            'class="eylem bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200">Kaynak ↗</a>'
+            if kaynak_url.startswith(("http://", "https://"))
+            else ""
+        )
+
         firma_rows += f"""
 <div data-firma-row="{esc(str(baslik) + " " + str(firma_id))}" class="firma-kart">
 
@@ -7397,6 +7411,8 @@ BEKLİYOR
 </form>
 
 <a href="/admin/source/{esc(firma_id)}" class="eylem bg-slate-900 hover:bg-slate-800 text-white">Düzenle</a>
+
+{kaynak_html}
 
 <form method="post" action="/admin/source/{esc(firma_id)}/test" class="inline">
 <button type="submit" class="eylem bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200">Test</button>
@@ -11754,9 +11770,9 @@ class="mt-0 border-t border-slate-200 pt-0"
 <div class="feature-ad-stack grid gap-3" aria-label="Piyasa görseli">
 <div class="ad-box rounded-2xl overflow-hidden" id="bottomAd3"></div>
 </div>
-<section id="widgetSources" class="side-widget w-full max-w-[250px] mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-3" aria-label="Kaynaklar ve veri durumu">
+<section id="widgetSources" class="side-widget w-full max-w-[250px] mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-3" aria-label="Veri durumu">
 <div class="text-[9px] uppercase tracking-[0.12em] font-black text-sky-600">Şeffaflık</div>
-<div class="text-[13px] font-black text-slate-900 mt-0.5 mb-2">🔗 Kaynaklar ve Veri Durumu</div>
+<div class="text-[13px] font-black text-slate-900 mt-0.5 mb-2">🕒 Veri Durumu</div>
 <div class="side-widget-body text-xs text-slate-500">Yükleniyor...</div>
 </section>
 
@@ -12878,82 +12894,7 @@ async function dovizleriGetir() {
 }
 
 
-async function manuelFiyatSil(button) {
 
-    const url =
-        button.dataset.deleteUrl;
-
-    const kalem =
-        button.dataset.kalem;
-
-    if (!url || !kalem) {
-        return;
-    }
-
-    if (
-        !confirm(
-            kalem
-            + " için manuel fiyat kaldırılacak. Devam edilsin mi?"
-        )
-    ) {
-        return;
-    }
-
-    const eskiMetin =
-        button.textContent;
-
-    button.disabled = true;
-    button.textContent =
-        "Kaldırılıyor...";
-
-    try {
-
-        const formData =
-            new FormData();
-
-        formData.append(
-            "manuel_sil",
-            kalem
-        );
-
-        const response =
-            await fetch(
-                url,
-                {
-                    method: "POST",
-                    body: formData,
-                    credentials: "same-origin",
-                    cache: "no-store",
-                }
-            );
-
-        if (!response.ok) {
-            throw new Error(
-                "Manuel fiyat silme isteği başarısız."
-            );
-        }
-
-        window.location.reload();
-
-    }
-    catch (error) {
-
-        button.disabled = false;
-        button.textContent =
-            eskiMetin;
-
-        alert(
-            "Manuel fiyat kaldırılamadı. Lütfen tekrar deneyin."
-        );
-
-        console.error(
-            "Manuel fiyat silme:",
-            error
-        );
-
-    }
-
-}
 
 
 // ---------------------------------------------------------
@@ -13228,10 +13169,10 @@ function hurdaGruplari(firmalar) {
             const uyeler = gruplar[anahtar].uyeler;
             const mevcut = uyeler.find(function(u) { return u.firma === f.baslik; });
             if (mevcut) {
-                if (fiyat > mevcut.fiyat) mevcut.fiyat = fiyat;
+                if (fiyat > mevcut.fiyat) { mevcut.fiyat = fiyat; mevcut.kalem = k.cins; }
                 return;
             }
-            uyeler.push({ firma: f.baslik, fiyat: fiyat, yas: f.fiyat_yasi_gun });
+            uyeler.push({ firma: f.baslik, fiyat: fiyat, yas: f.fiyat_yasi_gun, kalem: k.cins });
         });
     });
 
@@ -13301,20 +13242,18 @@ function yanKutulariCiz(firmalar) {
         if (panel && dugme && panel.classList.contains("hidden")) dugme.click();
     });
 
-    // 3) Kaynaklar ve veri durumu (bağlantı + fiyatın yaşı)
+    // 3) Veri durumu (fiyatın yaşı). Kaynak bağlantıları yalnızca admin panelinde.
     hurdaKutuYaz("widgetSources", firmalar.map(function(f) {
         const yas = f.fiyat_yasi_gun;
         const renk = yas === null || yas === undefined ? "bg-slate-300" : (yas <= 1 ? "bg-emerald-500" : (yas <= 3 ? "bg-amber-400" : "bg-red-500"));
         const ad = escapeHtml(f.baslik);
         const sol = '<span class="flex items-center gap-2 min-w-0"><span class="inline-block w-2 h-2 rounded-full shrink-0 ' + renk + '"></span>' +
-            '<span class="text-[12px] font-bold text-slate-700 truncate">' + ad + (f.url ? ' <span class="text-slate-400">↗</span>' : "") + "</span></span>";
+            '<span class="text-[12px] font-bold text-slate-700 truncate">' + ad + "</span></span>";
         const sag = '<span class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">' + escapeHtml(hurdaYasMetni(yas) || "-") + "</span>";
         const kok = "flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0";
 
-        return f.url
-            ? '<a href="' + escapeHtml(f.url) + '" target="_blank" rel="noopener noreferrer" class="' + kok + ' hover:opacity-80">' + sol + sag + "</a>"
-            : '<div class="' + kok + '">' + sol + sag + "</div>";
-    }).join("") + '<div class="text-[10px] text-slate-400 mt-2">Tarih, fiyatın kaynakta yayınlandığı güne göredir. Kaynağa gitmek için satıra tıklayın.</div>');
+        return '<div class="' + kok + '">' + sol + sag + "</div>";
+    }).join("") + '<div class="text-[10px] text-slate-400 mt-2">Tarih, fiyatın yayınlandığı güne göredir.</div>');
 
     // 4) Son değişimler
     const degisimler = [];
@@ -13383,6 +13322,23 @@ function marketToolsInit(result) {
     window.__hurdaVeri = {
         data: firmalar,
         son_guncelleme: result.son_guncelleme || "",
+    };
+
+    // İşleyiciler yalnızca ilk kurulumda bağlanır; fiyatlar 3 dakikada bir
+    // yenilendiği için her zaman en güncel veriyi okurlar.
+    const guncelFirmalar = function() {
+        return (window.__hurdaVeri && window.__hurdaVeri.data) || firmalar;
+    };
+
+    // Seçim kutusunu yeniden doldururken kullanıcının seçimini korur
+    // (her 3 dakikalık yenilemede seçim sıfırlanıyordu).
+    const secenekleriYaz = function(select, html) {
+        if (!select) return;
+        const onceki = select.value;
+        select.innerHTML = html;
+        if (onceki && Array.from(select.options).some(function(o) { return o.value === onceki; })) {
+            select.value = onceki;
+        }
     };
 
     try { yanKutulariCiz(firmalar); } catch (hata) { console.error("Yan kutular:", hata); }
@@ -13630,9 +13586,9 @@ function marketToolsInit(result) {
         return '<option value="' + escapeHtml(f.firma_id) + '">' + escapeHtml(f.baslik) + '</option>';
     }).join("");
 
-    if (firmSelect) firmSelect.innerHTML = '<option value="">Firma seçin</option>' + firmsForSelect;
-    if (alarmFirm) alarmFirm.innerHTML = '<option value="">Firma seçin</option>' + firmsForSelect;
-    if (calcFirm) calcFirm.innerHTML = '<option value="">Firma seçin</option>' + firmsForSelect;
+    secenekleriYaz(firmSelect, '<option value="">Firma seçin</option>' + firmsForSelect);
+    secenekleriYaz(alarmFirm, '<option value="">Firma seçin</option>' + firmsForSelect);
+    secenekleriYaz(calcFirm, '<option value="">Firma seçin</option>' + firmsForSelect);
 
     const itemMap = {};
     firmalar.forEach(function(f) {
@@ -13648,14 +13604,22 @@ function marketToolsInit(result) {
         }).join("");
 
     const alarmItem = document.getElementById("alarmItem");
-    if (alarmItem) alarmItem.innerHTML = '<option value="">Kalem seçin</option>' + itemOptions;
+    secenekleriYaz(alarmItem, '<option value="">Kalem seçin</option>' + itemOptions);
 
-    if (compareSelect) compareSelect.innerHTML = '<option value="">Kalem seçin</option>' + itemOptions;
+    // Firma karşılaştırma, yan menüdeki "Fiyat Sıralaması" ile aynı gruplamayı
+    // kullanır: aynı cinsi farklı adla yazan firmalar birlikte karşılaştırılır
+    // (Kardemir "DKP Hurda", Kroman "1 SINIF" ...). Sayfadaki veriden hesaplanır.
+    const karsilastirmaGruplari = hurdaGruplari(firmalar)
+        .sort(function(a, b) { return a.ad.localeCompare(b.ad, "tr"); });
+    secenekleriYaz(compareSelect, '<option value="">Kalem seçin</option>' +
+        karsilastirmaGruplari.map(function(g) {
+            return '<option value="' + escapeHtml(g.anahtar) + '">' + escapeHtml(g.ad) + '</option>';
+        }).join(""));
 
     function firmaKalemleriniDoldur(selectId, firmaId) {
         const select = document.getElementById(selectId);
         if (!select) return;
-        const firma = firmalar.find(function(f) { return f.firma_id === firmaId; });
+        const firma = guncelFirmalar().find(function(f) { return f.firma_id === firmaId; });
         const options = firma && Array.isArray(firma.kalemler)
             ? firma.kalemler.map(function(k) {
                 return '<option value="' + escapeHtml(k.cins) + '">' + escapeHtml(k.cins) + '</option>';
@@ -13673,7 +13637,7 @@ function marketToolsInit(result) {
 
     if (calcButton && calcButton.dataset.bound !== "1") {
         calcButton.addEventListener("click", function() {
-            const firma = firmalar.find(function(f) { return f.firma_id === (calcFirm ? calcFirm.value : ""); });
+            const firma = guncelFirmalar().find(function(f) { return f.firma_id === (calcFirm ? calcFirm.value : ""); });
             const kalem = firma && Array.isArray(firma.kalemler)
                 ? firma.kalemler.find(function(k) { return k.cins === (calcItem ? calcItem.value : ""); })
                 : null;
@@ -13729,7 +13693,6 @@ function marketToolsInit(result) {
     if (compareToggle && compareToggle.dataset.bound !== "1") {
         compareToggle.addEventListener("click", function(){
             comparePanel?.classList.toggle("hidden");
-            historyPanel?.classList.add("hidden");
             alarmPanel?.classList.add("hidden");
         });
         compareToggle.dataset.bound = "1";
@@ -13738,17 +13701,14 @@ function marketToolsInit(result) {
     const compareButton = document.getElementById("compareButton");
     if (compareButton && compareButton.dataset.bound !== "1") {
         compareButton.addEventListener("click", function() {
-            const kalem = document.getElementById("compareSelect")?.value;
-            if (!kalem) return;
+            const anahtar = document.getElementById("compareSelect")?.value;
+            if (!anahtar) return;
 
-            compareButton.disabled = true;
-            compareButton.textContent = "Karşılaştırılıyor...";
-
-            fetch("/compare?kalem=" + encodeURIComponent(kalem), {cache:"no-store"})
-                .then(function(r){ return r.json(); })
-                .then(function(payload){
+            (function(){
                     const box = document.getElementById("compareResult");
-                    const rows = (payload.data || []).filter(function(x){
+                    const grup = hurdaGruplari(guncelFirmalar()).find(function(g){ return g.anahtar === anahtar; });
+                    const kalem = grup ? grup.ad : anahtar;
+                    const rows = (grup ? grup.uyeler : []).filter(function(x){
                         return Number.isFinite(Number(x.fiyat));
                     }).sort(function(a, b){
                         return Number(b.fiyat) - Number(a.fiyat);
@@ -13799,7 +13759,9 @@ function marketToolsInit(result) {
                                             '<td class="px-3 py-2.5 font-bold text-slate-800">' +
                                                 '<span class="inline-flex items-center gap-2">' +
                                                     '<span class="w-6 h-6 rounded-lg bg-slate-900 text-white flex items-center justify-center text-[9px] font-black">' + String(index + 1).padStart(2, "0") + '</span>' +
-                                                    escapeHtml(x.firma) +
+                                                    '<span>' + escapeHtml(x.firma) +
+                                                    (x.kalem ? '<span class="block text-[10px] font-semibold text-slate-400">' + escapeHtml(x.kalem) + '</span>' : '') +
+                                                    '</span>' +
                                                 '</span>' +
                                             '</td>' +
                                             '<td class="px-3 py-2.5 text-right font-black text-slate-950 whitespace-nowrap">' + fiyat.toLocaleString("tr-TR") + ' TL</td>' +
@@ -13811,15 +13773,7 @@ function marketToolsInit(result) {
                                 '</tbody>' +
                             '</table>' +
                         '</div>';
-                })
-                .catch(function(){
-                    const box = document.getElementById("compareResult");
-                    if (box) box.innerHTML = '<div class="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700 font-semibold">Karşılaştırma verisi alınamadı.</div>';
-                })
-                .finally(function(){
-                    compareButton.disabled = false;
-                    compareButton.textContent = "Karşılaştır";
-                });
+            })();
         });
         compareButton.dataset.bound = "1";
     }
@@ -13932,9 +13886,16 @@ function marketToolsInit(result) {
             }
             alarmPanel?.classList.toggle("hidden");
             comparePanel?.classList.add("hidden");
-            historyPanel?.classList.add("hidden");
         });
         alarmButton.dataset.bound = "1";
+    }
+
+    if (alarmFirm && alarmFirm.dataset.bound !== "1") {
+        alarmFirm.addEventListener("change", function() {
+            if (alarmFirm.value) firmaKalemleriniDoldur("alarmItem", alarmFirm.value);
+            else secenekleriYaz(document.getElementById("alarmItem"), '<option value="">Kalem seçin</option>' + itemOptions);
+        });
+        alarmFirm.dataset.bound = "1";
     }
 
     const alarmSave = document.getElementById("alarmSaveButton");
@@ -13958,6 +13919,7 @@ function marketToolsInit(result) {
             });
             localStorage.setItem("hurdaPriceAlarms", JSON.stringify(alarms));
             renderAlarms();
+            try { yanKutulariCiz(guncelFirmalar()); } catch (e) {}
             hurdaPushSenkron();
         });
         alarmSave.dataset.bound = "1";
@@ -13969,7 +13931,7 @@ function marketToolsInit(result) {
         const alarms = JSON.parse(localStorage.getItem("hurdaPriceAlarms") || "[]");
         box.innerHTML = alarms.length
             ? alarms.map(function(a, index){
-                const firma = firmalar.find(function(f){ return f.firma_id === a.firma_id; });
+                const firma = guncelFirmalar().find(function(f){ return f.firma_id === a.firma_id; });
                 const firmaAdi = firma ? firma.baslik : a.firma_id;
                 const yon = a.direction === "above" ? "Yükselince" : "Altına inince";
                 const durum = a.fired ? "Tetiklendi" : "Aktif";
@@ -13988,6 +13950,7 @@ function marketToolsInit(result) {
                 list.splice(Number(btn.dataset.alarmDelete), 1);
                 localStorage.setItem("hurdaPriceAlarms", JSON.stringify(list));
                 renderAlarms();
+                try { yanKutulariCiz(guncelFirmalar()); } catch (e) {}
                 hurdaPushSenkron();
             });
         });
@@ -13998,7 +13961,7 @@ function marketToolsInit(result) {
     // Fiyat alarmı tarayıcı açıkken çalışır; izin verilirse sistem bildirimi de verir.
     const alarms = JSON.parse(localStorage.getItem("hurdaPriceAlarms") || "[]");
     alarms.forEach(function(a){
-        const firma = firmalar.find(function(f){ return f.firma_id === a.firma_id; });
+        const firma = guncelFirmalar().find(function(f){ return f.firma_id === a.firma_id; });
         const kalem = firma && (firma.kalemler || []).find(function(k){ return k.cins === a.kalem; });
         if (!kalem) return;
 
@@ -14212,10 +14175,6 @@ async function fiyatlariGetir() {
                     "</div>";
             });
 
-            const kaynakLink = item.url
-                ? '<a href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer" class="fp-btn" title="Resmi kaynağa git">Kaynak ↗</a>'
-                : '<span class="fp-btn fp-btn-muted">Manuel</span>';
-
             wrapper.innerHTML =
                 '<button type="button" class="firma-toggle fc-btn" data-panel="' +
                     panelId +
@@ -14294,7 +14253,6 @@ async function fiyatlariGetir() {
                                 '<span class="fp-title">' + kalemSayisi + " fiyat kalemi</span>" +
                                 '<span class="fp-actions">' +
                                     '<button type="button" class="fp-btn wa firma-wa" data-firma="' + escapeHtml(item.firma_id) + '" title="WhatsApp\\'ta paylaş">💬 Paylaş</button>' +
-                                    kaynakLink +
                                 "</span>" +
                             "</div>" +
 
