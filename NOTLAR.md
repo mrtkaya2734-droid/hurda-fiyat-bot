@@ -240,7 +240,7 @@ Sonuç:
   - Ziyaretçi adresi X-Forwarded-For'un ilk değerinden okunuyor (ziyaretçi
     değiştirebilir); admin deneme sınırının adres başı kısmı atlatılabilir
     (genel sınır 40/10 dk sürüyor).
-  - Varsayılan admin şifresi `hurda123` (ADMIN_PASS tanımlı değilse ve
+  - Kodda sabit bir varsayılan admin şifresi vardı (ADMIN_PASS tanımlı değilse ve
     panelden değiştirilmediyse geçerli). Kullanıcıya soruldu, bu adımda
     dokunulmadı.
   - İyi olanlar: PBKDF2 şifre, imzalı oturum çerezi (HttpOnly, Secure,
@@ -266,3 +266,16 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
   engelleniyor (Puppeteer/Playwright ile veri çekme).
 - Not: Bu korumalar caydırıcıdır. Sayfadaki fiyatlar HTML'de görünür; tarayıcı
   gibi davranan kararlı biri hız sınırı içinde yine okuyabilir.
+
+## 2026-12-02 — Varsayılan admin şifresi koddan kaldırıldı (PR #49'a eklendi)
+
+- Depo herkese açık; koddaki sabit varsayılan şifre herkes tarafından
+  görülebiliyordu. Git geçmişinde kalır; önemli olan artık çalışmaması.
+- Yeni davranış: ADMIN_PASS tanımlıysa o kullanılır; admin panelinden şifre
+  belirlendiyse (data.json "admin_auth") o kullanılır. İkisi de yoksa
+  sunucu her açılışta rastgele bir geçici şifre üretir ve yalnızca Render
+  kayıtlarına (loglarına) yazar. Eski varsayılan şifre hiçbir koşulda
+  çalışmaz; kullanıcı panelin dışında kalmaz.
+- Admin panelindeki "şifre kaynağı" satırı geçici şifrede kırmızı uyarı
+  gösterir.
+- **Geri dönüş noktası:** `ff580fb` (main).
