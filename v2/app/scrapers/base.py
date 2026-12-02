@@ -111,19 +111,50 @@ def aktarim_ile_getir(url: str, timeout=(5, 30)) -> str:
     return r.text
 
 
-def ceviri_ile_getir(url: str, timeout=(5, 30)) -> str:
+def aktarim_metin_getir(url: str, timeout=(5, 30)) -> str:
     """
-    İkinci aktarım yolu: Google'ın çeviri sunucusu sayfayı kendi adına getirir
-    (r.jina.ai'den bağımsız altyapı). Sunucu özgün HTML'i döndürür, çeviri
-    tarayıcıda yapılır; yine de sonucu kullanan kod kalem adlarını kayıtlı
-    adlarla karşılaştırmalıdır (adlar_bilinen_mi).
+    Aktarım servisinin metin modu: sayfayı HTML yerine düz metin olarak verir
+    (servisin ayrı işleme hattı; HTML modu bozulursa yedek).
+    """
+    if not izin_var(url):
+        raise ScraperHatasi(f"robots.txt bu adrese izin vermiyor: {url}")
+
+    r = oturum().get(AKTARIM + url, timeout=timeout)
+    r.raise_for_status()
+    return r.text
+
+
+def arsiv_ile_getir(url: str, timeout=(5, 60)) -> str:
+    """
+    İnternet arşivinin "şimdi kaydet" özelliği: archive.org sayfayı o an
+    kendi sunucusundan çeker (tamamen bağımsız altyapı). Arşiv bazen eski
+    bir kopyaya yönlendirebilir; sonucu kullanan kod tarihi kontrol etmelidir.
+    """
+    if not izin_var(url):
+        raise ScraperHatasi(f"robots.txt bu adrese izin vermiyor: {url}")
+
+    r = oturum().get(
+        "https://web.archive.org/save/" + url,
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+        timeout=timeout,
+    )
+    r.raise_for_status()
+    return r.text
+
+
+def ceviri_ile_getir(url: str, timeout=(5, 30), dil: str = "en") -> str:
+    """
+    Google'ın çeviri sunucusu sayfayı kendi adına getirir (r.jina.ai'den
+    bağımsız altyapı). Sunucu özgün HTML'i döndürür, çeviri tarayıcıda
+    yapılır; yine de sonucu kullanan kod kalem adlarını kayıtlı adlarla
+    karşılaştırmalıdır (adlar_bilinen_mi). Kaynakla aynı dil verilemez (400).
     """
     if not izin_var(url):
         raise ScraperHatasi(f"robots.txt bu adrese izin vermiyor: {url}")
 
     p = urlparse(url)
     host = p.netloc.replace("-", "--").replace(".", "-")
-    sorgu = (p.query + "&" if p.query else "") + "_x_tr_sl=tr&_x_tr_tl=en&_x_tr_hl=tr"
+    sorgu = (p.query + "&" if p.query else "") + f"_x_tr_sl=tr&_x_tr_tl={dil}&_x_tr_hl=tr"
     r = oturum().get(
         f"https://{host}.translate.goog{p.path or '/'}?{sorgu}",
         headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},

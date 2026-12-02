@@ -213,3 +213,15 @@ Son hali (yedek yollar), her adım hemen, aynı turda denenir:
 - Yeni güvence: doğrudan olmayan yoldan gelen liste, sitedeki mevcut
   listeden eskiyse kullanılmaz. Metin, Google ve arşiv yollarında kalem
   adları kayıtlı adlarla birebir uyuşmalı.
+
+Sonuç:
+- Aktarım servisinin metin modu üç Bimel sayfasında da doğrudan okumayla
+  birebir aynı sonucu verdi.
+- Arşiv yolu, aynı sayfa için en fazla 3 saatte bir denenir (en ağır yol;
+  60 sn'ye kadar sürebilir, arşiv kısıtlama koyuyor). Bu ortamdan arşive
+  erişilemediği için kayıtlı Bimel sayfasıyla taklit edilerek denendi.
+- Denenen 9 senaryo: her yol kapandığında sıradaki devreye girdi; önbellek
+  ya da arşivden gelen eski kopya ve çevrilmiş adlar reddedildi; her şey
+  kapalıyken kayıtlı fiyatlar korundu.
+- Normal durumda ekrana giden veri önceki sürümle birebir aynı. Ek yollar
+  yalnızca hata durumunda çalışır, Render'a normal turda ek yük yok.
