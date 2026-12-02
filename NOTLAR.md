@@ -176,3 +176,17 @@ Son hali (yedek yollar), her adım hemen, aynı turda denenir:
   adları çevirirse, Bimel tamamen kapalı, Hammadde 403 + aktarım kapalı, her
   şey kapalı. Hepsinde ya doğru veri geldi ya da kayıtlı doğru fiyatlar
   korundu. Hiçbirinde eski ya da hatalı veri yazılmadı.
+
+## 2026-12-02 — PR #47 canlıda, bildirimlere hata kodu (geri dönüş noktası)
+
+- PR #47 birleşti (main `1f128e1`) ve canlıda doğrulandı: Silvan, Cansan ve
+  Diler'in canlı fiyatları Bimel'in sayfasıyla birebir aynı.
+- Canlıda Bimel, Render sunucusundan gelen doğrudan isteği reddediyor (test
+  ortamından aynı istek geçiyor; büyük olasılıkla Render'ın adresi
+  engelli). Üç firma da aynı turda aktarım servisi üzerinden okunuyor; veri
+  yine Bimel'in sayfası.
+- Kontrol aralığı saatte bir olarak kalıyor (kullanıcı kararı).
+- Değişiklik: "Bimel doğrudan erişimde hata verdi" bildirimine hata kodu
+  ekleniyor (ör. HTTP 403). Yalnızca bildirim metni değişir, veri akışı
+  değişmez.
+- **Geri dönüş noktası:** `1f128e1` (main).
