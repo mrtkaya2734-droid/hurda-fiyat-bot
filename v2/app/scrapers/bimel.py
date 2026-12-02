@@ -143,6 +143,12 @@ def _bildir(firma_id: str, mesaj: str) -> None:
         print(f"BİMEL BİLDİRİM HATASI: {type(e).__name__}: {e}")
 
 
+def _hata_kodu(e: Exception) -> str:
+    """Bildirim için kısa hata kodu: 'HTTP 403', yoksa hatanın türü."""
+    kod = getattr(getattr(e, "response", None), "status_code", None)
+    return f"HTTP {kod}" if kod else type(e).__name__
+
+
 def _sayfayi_oku(firma_id: str, baslik: str, url: str, adlar) -> FirmaSonuc:
     hatalar = []
     engel = _engel.get(url)
@@ -169,7 +175,7 @@ def _sayfayi_oku(firma_id: str, baslik: str, url: str, adlar) -> FirmaSonuc:
             if engel["hata"] == 1:
                 _bildir(
                     firma_id,
-                    f"{baslik}: Bimel doğrudan erişimde hata verdi ({type(e).__name__}); "
+                    f"{baslik}: Bimel doğrudan erişimde hata verdi ({_hata_kodu(e)}); "
                     "aynı sayfa aktarım servisi üzerinden okunuyor.",
                 )
 
