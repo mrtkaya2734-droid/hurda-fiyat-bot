@@ -4,9 +4,18 @@ Bimel, fabrikaların ilan ettiği listeleri yayınlıyor; Hammadde Piyasası da
 Silvan fiyatlarını buradan aldığını yazıyor. Cansan'da Bimel 03.12 listesini
 yayınlamışken Hammadde Piyasası hâlâ 17.11 listesini gösteriyordu.
 
-Kaynak sırası: Bimel doğrudan -> Bimel aktarım servisi üzerinden (engel
-durumunda) -> Hammadde Piyasası (yalnızca Bimel'e ulaşılamazsa ya da orada
-gerçekten yeni bir liste varsa). Hiçbiri olmazsa mevcut fiyatlar korunur.
+Kaynak Bimel; yalnızca sayfayı getirme yöntemi değişir. Hepsi hemen, aynı
+turda, sırayla denenir:
+  1. Doğrudan (403/429'da farklı tarayıcı başlıklarıyla bir kez daha)
+  2. Aktarım servisi, ham HTML (geçici hatada bir kez daha)
+  3. Aktarım servisi, metin modu (ayrı işleme hattı)
+  4. Google çeviri sunucusu (iki dil ayarıyla)
+  5. İnternet arşivi "şimdi kaydet" (sayfa başına en fazla 3 saatte bir)
+  6. Hammadde Piyasası (en_dogru: yalnızca kayıtlıyla aynıysa ya da gerçekten
+     yeni listeyse)
+  7. Hiçbiri olmazsa kayıtlı fiyatlar korunur, sonraki turda yeniden denenir.
+Doğrudan olmayan yollardan sitedekinden eski liste kabul edilmez; metin,
+Google ve arşiv yollarında kalem adları kayıtlı adlarla birebir uyuşmalı.
 
 - Site, adında "Bot" geçen istemci kimliğini 403 ile reddediyor; robots.txt
   bu sayfalara izin verdiği için sıradan bir tarayıcı kimliğiyle istenir.
@@ -31,6 +40,8 @@ from app.scrapers.base import (
     ScraperHatasi,
     adlar_bilinen_mi,
     aktarim_ile_getir,
+    aktarim_metin_getir,
+    arsiv_ile_getir,
     ceviri_ile_getir,
     fiyat_sayi,
     http_get,
@@ -133,6 +144,10 @@ def ayristir(html: str, firma_id: str, baslik: str, url: str, adlar=None) -> Fir
 # boşuna 403 almamak için); bu sürede aktarım yolu kullanılır.
 _engel = {}
 
+# Arşiv yolunun son denendiği zaman (sayfa başına).
+_arsiv_son = {}
+ARSIV_ARALIK_SANIYE = 3 * 3600
+
 
 def _bildir(firma_id: str, mesaj: str) -> None:
     try:
@@ -141,6 +156,12 @@ def _bildir(firma_id: str, mesaj: str) -> None:
         bildirim_ekle(firma_id=firma_id, tur="kaynak_durumu", mesaj=mesaj)
     except Exception as e:
         print(f"BİMEL BİLDİRİM HATASI: {type(e).__name__}: {e}")
+
+
+def _hata_kodu(e: Exception) -> str:
+    """Bildirim için kısa hata kodu: 'HTTP 403', yoksa hatanın türü."""
+    kod = getattr(getattr(e, "response", None), "status_code", None)
+    return f"HTTP {kod}" if kod else type(e).__name__
 
 
 def _sayfayi_oku(firma_id: str, baslik: str, url: str, adlar) -> FirmaSonuc:
@@ -169,32 +190,115 @@ def _sayfayi_oku(firma_id: str, baslik: str, url: str, adlar) -> FirmaSonuc:
             if engel["hata"] == 1:
                 _bildir(
                     firma_id,
-                    f"{baslik}: Bimel doğrudan erişimde hata verdi ({type(e).__name__}); "
+                    f"{baslik}: Bimel doğrudan erişimde hata verdi ({_hata_kodu(e)}); "
                     "aynı sayfa aktarım servisi üzerinden okunuyor.",
                 )
 
-    # 2) Hemen aynı sayfa, aktarım servisi üzerinden (başka sunucudan istenir;
-    #    bizim adresimizin engellenmesi onu etkilemez). Geçici hatada 2 sn
-    #    sonra bir kez daha.
-    for deneme in range(2):
-        try:
-            return ayristir(aktarim_ile_getir(url), firma_id, baslik, url, adlar)
-        except Exception as e:
-            hatalar.append(f"aktarım: {type(e).__name__}: {e}")
-            if deneme == 0:
-                time.sleep(2)
+    # 2..6) Aynı Bimel sayfası, başka sunucular üzerinden; hepsi hemen, sırayla.
+    #   (ad, getir, ad_kontrolu): ad_kontrolu olan yollarda kalem adları
+    #   sitedeki kayıtlı adlarla birebir uyuşmalı (çeviri/metin farkı yeni
+    #   kalem açmasın). Hiçbir yoldan sitedekinden eski liste kabul edilmez
+    #   (önbellekten ya da arşivden eski kopya gelebilir).
+    def html_ile(getir):
+        return lambda: ayristir(getir(), firma_id, baslik, url, adlar)
 
-    # 3) Hemen aynı sayfa, Google çeviri sunucusu üzerinden (bağımsız altyapı).
-    #    Kalem adları kayıtlı adlarla birebir uyuşmazsa kullanılmaz.
-    try:
-        sonuc = ayristir(ceviri_ile_getir(url), firma_id, baslik, url, adlar)
-        if adlar_bilinen_mi(firma_id, sonuc.kalemler):
-            return sonuc
-        hatalar.append("çeviri yolu: kalem adları kayıtlı adlarla uyuşmadı")
-    except Exception as e:
-        hatalar.append(f"çeviri yolu: {type(e).__name__}: {e}")
+    def ikinci_deneme():
+        time.sleep(2)
+        return ayristir(aktarim_ile_getir(url), firma_id, baslik, url, adlar)
+
+    yollar = [
+        # Aktarım servisi: sayfayı kendi sunucusundan ister; bizim adresimizin
+        # engellenmesi onu etkilemez. Geçici hatada 2 sn sonra bir kez daha.
+        ("aktarım", html_ile(lambda: aktarim_ile_getir(url)), False),
+        ("aktarım 2. deneme", ikinci_deneme, False),
+        # Aynı servisin metin modu (ayrı işleme hattı).
+        ("aktarım metin", lambda: ayristir_metin(aktarim_metin_getir(url), firma_id, baslik, url, adlar), True),
+        # Google çeviri sunucusu (bağımsız altyapı), iki dil ayarıyla.
+        ("google", html_ile(lambda: ceviri_ile_getir(url)), True),
+        ("google 2", html_ile(lambda: ceviri_ile_getir(url, dil="de")), True),
+    ]
+
+    # İnternet arşivi sayfayı o an kendisi çeker (bağımsız altyapı). En ağır
+    # yol (60 sn'ye kadar sürebilir, arşiv kısıtlama koyuyor): aynı sayfa için
+    # en fazla 3 saatte bir denenir.
+    if time.time() - _arsiv_son.get(url, 0.0) >= ARSIV_ARALIK_SANIYE:
+        def arsiv():
+            _arsiv_son[url] = time.time()
+            return ayristir(arsiv_ile_getir(url), firma_id, baslik, url, adlar)
+
+        yollar.append(("arşiv", arsiv, True))
+
+    for ad, getir, ad_kontrolu in yollar:
+        try:
+            sonuc = getir()
+        except Exception as e:
+            hatalar.append(f"{ad}: {_hata_kodu(e)}")
+            continue
+        if ad_kontrolu and not adlar_bilinen_mi(firma_id, sonuc.kalemler):
+            hatalar.append(f"{ad}: kalem adları kayıtlı adlarla uyuşmadı")
+            continue
+        if _sitedekinden_eski(firma_id, sonuc):
+            hatalar.append(f"{ad}: liste sitedekinden eski ({sonuc.fiyat_tarihi})")
+            continue
+        return sonuc
 
     raise ScraperHatasi(f"{baslik}: Bimel okunamadı (" + "; ".join(hatalar)[:300] + ")")
+
+
+def _sitedekinden_eski(firma_id: str, sonuc: FirmaSonuc) -> bool:
+    onceki = _kayitli(firma_id)
+    return bool(
+        onceki
+        and onceki.fiyat_tarihi
+        and sonuc.fiyat_tarihi
+        and sonuc.fiyat_tarihi < onceki.fiyat_tarihi
+    )
+
+
+# Aktarım servisinin metin modu: "... 25.11.2026" satırından sonra
+# "DKP 20.350 TL+500" gibi satırlar.
+_METIN_TARIH = re.compile(r"(\d{2}\.\d{2}\.\d{4})\s*$")
+_METIN_SATIR = re.compile(
+    r"^(?P<ad>.+?)\s+(?P<fiyat>\d{1,3}(?:\.\d{3})+|\d{4,6})\s*TL\s*(?P<fark>[+-]?\s*[\d.]+)?\s*$"
+)
+
+
+def ayristir_metin(metin: str, firma_id: str, baslik: str, url: str, adlar=None) -> FirmaSonuc:
+    adlar = {_yazim_anahtari(k): v for k, v in (adlar or {}).items()}
+    listeler = {}
+    tarih = None
+
+    for satir in str(metin or "").splitlines():
+        satir = " ".join(satir.split())
+        m = _METIN_TARIH.search(satir)
+        if m:
+            tarih = _tarih(m.group(1))
+            continue
+        m = _METIN_SATIR.match(satir)
+        if not (tarih and m):
+            continue
+        cins = m.group("ad").strip(" |")
+        fiyat = fiyat_sayi(m.group("fiyat"))
+        if (
+            "iskonto" in _yazim_anahtari(cins)
+            or fiyat is None
+            or not MIN_FIYAT <= fiyat <= MAX_FIYAT
+        ):
+            continue
+        fark = _fark(m.group("fark")) if m.group("fark") else None
+        listeler.setdefault(tarih, []).append(
+            Kalem(
+                cins=adlar.get(_yazim_anahtari(cins), cins),
+                fiyat=fiyat,
+                eski_fiyat=fiyat - fark if fark else None,
+            )
+        )
+
+    if not listeler:
+        raise ScraperHatasi(f"{baslik}: metinde tarihli fiyat listesi bulunamadı")
+
+    en_yeni = max(listeler)
+    return FirmaSonuc(firma_id, baslik, url, en_yeni, listeler[en_yeni])
 
 
 def cek(firma_id: str, baslik: str, url: str, adlar=None) -> FirmaSonuc:

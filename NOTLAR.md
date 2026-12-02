@@ -176,3 +176,52 @@ Son hali (yedek yollar), her adım hemen, aynı turda denenir:
   adları çevirirse, Bimel tamamen kapalı, Hammadde 403 + aktarım kapalı, her
   şey kapalı. Hepsinde ya doğru veri geldi ya da kayıtlı doğru fiyatlar
   korundu. Hiçbirinde eski ya da hatalı veri yazılmadı.
+
+## 2026-12-02 — PR #47 canlıda, bildirimlere hata kodu (geri dönüş noktası)
+
+- PR #47 birleşti (main `1f128e1`) ve canlıda doğrulandı: Silvan, Cansan ve
+  Diler'in canlı fiyatları Bimel'in sayfasıyla birebir aynı.
+- Canlıda Bimel, Render sunucusundan gelen doğrudan isteği reddediyor (test
+  ortamından aynı istek geçiyor; büyük olasılıkla Render'ın adresi
+  engelli). Üç firma da aynı turda aktarım servisi üzerinden okunuyor; veri
+  yine Bimel'in sayfası.
+- Kontrol aralığı saatte bir olarak kalıyor (kullanıcı kararı).
+- Değişiklik: "Bimel doğrudan erişimde hata verdi" bildirimine hata kodu
+  ekleniyor (ör. HTTP 403). Yalnızca bildirim metni değişir, veri akışı
+  değişmez.
+- **Geri dönüş noktası:** `1f128e1` (main).
+
+## 2026-12-02 — Bimel'e giden yolları artırma (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `1f128e1` (main). Bu değişiklik PR #48'e eklenir.
+- Kaynak Bimel'de kalıyor (kullanıcı kararı: Bimel, Hammadde ve fabrikanın
+  kendi sitesi dışında doğru ve güvenilir kaynak yok). Yalnızca aynı Bimel
+  sayfasını getirmenin yöntemleri artırılıyor.
+- Araştırılıp elenenler: Bimel'in başka adresleri (403/404), internet
+  arşivindeki eski kopyalar (Nisan-Mayıs 2026), diğer genel aktarım
+  servisleri (allorigins, codetabs, corsproxy, thingproxy: çalışmadı),
+  SteelRadar (ücretli, eski), yerel hurdacı siteleri (kg fiyatı, tarihsiz).
+- Yeni sıra (her adım hemen, aynı turda):
+  1. Bimel doğrudan; 403/429'da farklı tarayıcı başlıklarıyla bir kez daha
+  2. Aktarım servisi, ham HTML (geçici hatada bir kez daha)
+  3. Aktarım servisi, metin modu (servisin ayrı işleme hattı) — yeni
+  4. Google çeviri sunucusu (en), olmazsa (de) — (de) yeni
+  5. İnternet arşivi "şimdi kaydet" (archive.org sayfayı o an kendisi
+     çeker) — yeni; bu ortamdan erişilemediği için test edilemedi
+  6. Hammadde Piyasası (koruma kuralıyla)
+  7. Kayıtlı fiyatlar korunur
+- Yeni güvence: doğrudan olmayan yoldan gelen liste, sitedeki mevcut
+  listeden eskiyse kullanılmaz. Metin, Google ve arşiv yollarında kalem
+  adları kayıtlı adlarla birebir uyuşmalı.
+
+Sonuç:
+- Aktarım servisinin metin modu üç Bimel sayfasında da doğrudan okumayla
+  birebir aynı sonucu verdi.
+- Arşiv yolu, aynı sayfa için en fazla 3 saatte bir denenir (en ağır yol;
+  60 sn'ye kadar sürebilir, arşiv kısıtlama koyuyor). Bu ortamdan arşive
+  erişilemediği için kayıtlı Bimel sayfasıyla taklit edilerek denendi.
+- Denenen 9 senaryo: her yol kapandığında sıradaki devreye girdi; önbellek
+  ya da arşivden gelen eski kopya ve çevrilmiş adlar reddedildi; her şey
+  kapalıyken kayıtlı fiyatlar korundu.
+- Normal durumda ekrana giden veri önceki sürümle birebir aynı. Ek yollar
+  yalnızca hata durumunda çalışır, Render'a normal turda ek yük yok.
