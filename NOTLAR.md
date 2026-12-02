@@ -313,3 +313,57 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
   "+500" gösterimi değişmez.
 - Ayrıca: "geçici şifre" satırı yalnızca panelden şifre belirlenmemişse
   sunucu kayıtlarına yazılır (kullanıcı panelden şifre belirlemiş).
+
+## 2026-12-02 — PR #50 canlıda (main `4ae7436`)
+
+- Yeni sürüm 18:41:42'de açılış turunu çalıştırdı.
+- Canlı kontroller 17/17 geçti; 12 firma güncel; Silvan, Cansan, Diler
+  Bimel ile birebir aynı ve eksiksiz; gerçek tarayıcıda sayfa ve veri
+  istekleri sorunsuz.
+- Bildirim düzeltmesi admin panelinden doğrulanmalı: açılış turunda yalnızca
+  "HTTP 403 ... aktarım servisi" bildirimleri, yeni "fiyatları değişti"
+  bildirimi yok.
+- **Geri dönüş noktası:** `f61df9a` (PR #50 öncesi main).
+
+## 2026-12-02 — Firma kontrolü ve güvenlik değerlendirmesi (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `4ae7436` (main).
+- 12 firmanın hepsi kaynağıyla birebir aynı (fiyat, tarih, kalem sayısı).
+- Dış değerlendirmedeki maddeler:
+  1. robots.txt `/admin` ve `/system-status`'u listeliyor: doğru. `/admin`
+     zaten şifreli; `/system-status` herkese açıktı (firma/kalem/bildirim
+     sayıları). İki satır kaldırılıyor, `/system-status` admin girişi istiyor.
+  2. Bot engeli kimliğe bakıyor: kısmen. Kimliğe ek olarak "sitenin kendi
+     sayfasından mı" kontrolü ve adres başı hız sınırı var. Daha güçlüsü
+     (Cloudflare Bot Management/Turnstile) kendi alan adını Cloudflare'e
+     bağlamayı gerektirir; sunucuya taşınırken önerilir.
+  3. Ana sayfa botlara kapalı: yanlış (Google, WhatsApp, Telegram 200 alıyor;
+     önizleme etiketleri var). Ancak PR #49'da robots.txt'ye eklenen
+     `/prices`, `/currency`, `/lme` Google'ın sayfayı fiyatlarla görmesini
+     engelliyordu (fiyatlar sayfaya sonradan /prices'tan yükleniyor). Bu
+     üçü robots.txt'den çıkarılıyor; sunucu tarafı korumalar sürüyor.
+  4. CSP'de default-src/script-src yok: doğru. Sayfaya özel anahtarlı (nonce)
+     sıkı CSP ekleniyor; admin'deki 3 satır içi onay işleyicisi
+     data-onay + addEventListener'a çevriliyor.
+  5. Render ücretsiz plan uykusu: doğru; uygulamada kendini uyanık tutma yok,
+     dış tetikleyiciye (UptimeRobot) bağlı. Güvenlik katmanı UptimeRobot'u
+     engellemiyor.
+
+Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
+- robots.txt: /admin ve /system-status satırları kaldırıldı; /prices,
+  /currency, /lme yeniden açık (Google sayfayı fiyatlarla görebilir);
+  /history, /compare, /today-changes, /push/ kapalı kalıyor.
+- /system-status: girişsiz 401, admin ile 200.
+- CSP: HTML sayfalarda her yanıta özel nonce, tüm <script> etiketlerine
+  ekleniyor (ana sayfa 7, admin 5 etiket); default-src 'self', script-src
+  nonce + strict-dynamic, connect-src 'self', frame-src 'none'. JSON ve
+  sw.js'de yalnızca temel CSP (servis çalışanı bozulmasın).
+- Admin'deki 7 satır içi onay (6 form, 1 düğme) data-onay'a çevrildi; ortak
+  admin betiği onay penceresini açıyor. Kalan satır içi işleyici: 0.
+- Gerçek Chromium: ana sayfa (tüm firmalar, Tailwind stilleri, Fiyat Gör,
+  seçim, tema düğmesi) ve admin (giriş, panel, yedekler, firma düzenleme,
+  değişim tanısı) CSP ihlali olmadan çalışıyor; onay penceresi açılıyor,
+  iptalde işlem yapılmıyor.
+- Zararlı kalem adı (<img onerror>) düz metin göründü, çalışmadı. Kaçış
+  unutulmuş gibi sayfaya doğrudan sokulan onerror ve svg onload da CSP ile
+  engellendi.

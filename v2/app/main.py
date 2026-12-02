@@ -4398,7 +4398,7 @@ def admin_data_backups(
 <p class="text-sm text-slate-300 mt-1">Mevcut fiyat/firma verisi korunarak son otomatik yedeğe dönülebilir.</p>
 </div>
 <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
-<form method="post" action="/admin/data-rollback" onsubmit="return confirm('Mevcut veri dosyası son otomatik yedekle değiştirilecek. Devam edilsin mi?');">
+<form method="post" action="/admin/data-rollback" data-onay="Mevcut veri dosyası son otomatik yedekle değiştirilecek. Devam edilsin mi?">
 <button type="submit" class="w-full rounded-xl bg-red-600 hover:bg-red-700 text-white py-3 font-black">
 Son Yedeğe Geri Dön
 </button>
@@ -4461,7 +4461,8 @@ async def admin_data_rollback(
 @app.get(
     "/system-status"
 )
-def get_system_status():
+def get_system_status(username: str = Depends(verify_admin)):
+    # Yalnızca admin: sistemin iç durumu herkese açık olmamalı.
     data = load_data()
 
     firmalar = list(
@@ -4503,16 +4504,15 @@ def get_system_status():
 def robots_txt():
     return Response(
         content=(
+            # Hassas yollar (admin, sistem durumu) burada listelenmez; onlar
+            # kimlik doğrulamayla korunur. /prices, /currency ve /lme açık:
+            # fiyatlar sayfaya bunlardan yükleniyor, Google sayfayı fiyatlarla
+            # görebilsin. Veri çekmeye karşı koruma sunucu tarafında.
             "User-agent: *\n"
             "Allow: /\n"
-            "Disallow: /admin\n"
-            "Disallow: /system-status\n"
             "Disallow: /history\n"
             "Disallow: /compare\n"
-            "Disallow: /prices\n"
             "Disallow: /today-changes\n"
-            "Disallow: /currency\n"
-            "Disallow: /lme\n"
             "Disallow: /push/\n"
         ),
         media_type="text/plain",
@@ -4699,6 +4699,18 @@ ADMIN_TEMA_SONU = """
         try { localStorage.setItem("hurdaTema", koyu ? "dark" : "light"); } catch (e) {}
         ikon();
     });
+    // Onay isteyen formlar (data-onay). Satır içi onsubmit yerine: CSP
+    // satır içi işleyicileri engelliyor.
+    document.querySelectorAll("form[data-onay]").forEach(function(f) {
+        f.addEventListener("submit", function(e) {
+            if (!confirm(f.getAttribute("data-onay"))) e.preventDefault();
+        });
+    });
+    document.querySelectorAll("button[data-onay], input[data-onay]").forEach(function(b) {
+        b.addEventListener("click", function(e) {
+            if (!confirm(b.getAttribute("data-onay"))) e.preventDefault();
+        });
+    });
 })();
 </script>
 """
@@ -4755,13 +4767,35 @@ GUVENLIK_BASLIKLARI = {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Strict-Transport-Security": "max-age=31536000",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
-    # Satır içi betiklere dokunmaz; yalnızca başka sitelere gömülmeyi,
-    # <base>/<object> ile sayfanın kaçırılmasını ve formların dışarı
-    # gönderilmesini engeller.
-    "Content-Security-Policy": (
-        "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
-    ),
 }
+
+# HTML olmayan yanıtlar (JSON, görsel, sw.js...): yalnızca gömülme ve
+# sayfa kaçırma engeli. sw.js'ye fetch kısıtı konmaz (servis çalışanını bozar).
+CSP_TEMEL = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+
+# HTML sayfalar: yalnızca bu yanıta özel anahtarı (nonce) taşıyan betikler
+# çalışır. Araya sokulan <script> ya da onerror/onclick gibi işleyiciler
+# çalışmaz (firma/kalem adları dış sitelerden geliyor). 'strict-dynamic':
+# anahtarlı betiklerin yüklediği betikler (Tailwind) çalışır; https: ve
+# 'unsafe-inline' yalnızca nonce bilmeyen çok eski tarayıcılar için geri
+# dönüştür, yeni tarayıcılar bunları yok sayar.
+CSP_HTML = (
+    "default-src 'self'; "
+    "script-src 'nonce-{nonce}' 'strict-dynamic' https: 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data: blob: https:; "
+    "font-src 'self' data:; "
+    "connect-src 'self'; "
+    "manifest-src 'self'; "
+    "worker-src 'self'; "
+    "frame-src 'none'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'self'; "
+    "object-src 'none'; "
+    "form-action 'self'"
+)
+
+_SCRIPT_ETIKETI = re.compile(r"<script\b(?![^>]*\bnonce=)", re.IGNORECASE)
 
 # Sitenin kendi sayfasının kullandığı veri servisleri.
 VERI_YOLLARI = ("/prices", "/history", "/compare", "/today-changes", "/currency", "/lme", "/push/")
@@ -4829,6 +4863,7 @@ def _guvenlik_cevabi(kod, mesaj, ek_basliklar=None):
 
     cevap = JSONResponse({"detail": mesaj}, status_code=kod, headers=ek_basliklar or {})
     cevap.headers.update(GUVENLIK_BASLIKLARI)
+    cevap.headers["Content-Security-Policy"] = CSP_TEMEL
     return cevap
 
 
@@ -4869,6 +4904,25 @@ async def guvenlik_katmani(request: Request, call_next):
             )
 
     cevap = await call_next(request)
+
+    if "text/html" in cevap.headers.get("content-type", "") and yontem != "HEAD":
+        # Sayfadaki her <script> etiketine bu yanıta özel anahtarı ekle.
+        nonce = secrets.token_urlsafe(16)
+        govde = b"".join([parca async for parca in cevap.body_iterator])
+        metin = _SCRIPT_ETIKETI.sub(
+            lambda m: f'{m.group(0)} nonce="{nonce}"',
+            govde.decode("utf-8", errors="replace"),
+        ).encode("utf-8")
+        yeni = Response(content=metin, status_code=cevap.status_code)
+        # Tüm başlıklar (birden fazla Set-Cookie dahil) korunur; uzunluk yenilenir.
+        yeni.raw_headers = [
+            (k, v) for k, v in cevap.raw_headers if k.lower() != b"content-length"
+        ] + [(b"content-length", str(len(metin)).encode())]
+        cevap = yeni
+        cevap.headers["Content-Security-Policy"] = CSP_HTML.format(nonce=nonce)
+    else:
+        cevap.headers.setdefault("Content-Security-Policy", CSP_TEMEL)
+
     for ad, deger in GUVENLIK_BASLIKLARI.items():
         cevap.headers.setdefault(ad, deger)
     return cevap
@@ -5934,7 +5988,7 @@ Tehlikeli Bölge
 <form
 method="post"
 action="/admin/source/{esc(firma_id)}/delete"
-onsubmit="return confirm('Bu firmayı silmek istediğinizden emin misiniz?');"
+data-onay="Bu firmayı silmek istediğinizden emin misiniz?"
 >
 
 <button
@@ -7348,7 +7402,7 @@ BEKLİYOR
 <button type="submit" class="eylem bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200">Test</button>
 </form>
 
-<form method="post" action="/admin/source/{esc(firma_id)}/delete" class="inline" onsubmit="return confirm('Bu firmayı silmek istediğinizden emin misiniz?');">
+<form method="post" action="/admin/source/{esc(firma_id)}/delete" class="inline" data-onay="Bu firmayı silmek istediğinizden emin misiniz?">
 <button type="submit" class="eylem bg-red-50 text-red-700">Sil</button>
 </form>
 
@@ -7422,7 +7476,7 @@ Okundu
 <form
 method="post"
 action="/admin/notifications/delete"
-onsubmit="return confirm('Bu bildirimi silmek istediğinizden emin misiniz?');"
+data-onay="Bu bildirimi silmek istediğinizden emin misiniz?"
 >
 <input
 type="hidden"
@@ -7604,7 +7658,7 @@ type="submit"
 name="banner_delete"
 value="1"
 formnovalidate
-onclick="return confirm('Bu banner görselini kaldırmak istediğinizden emin misiniz?');"
+data-onay="Bu banner görselini kaldırmak istediğinizden emin misiniz?"
 class="w-full sm:w-auto border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 px-5 py-3 rounded-xl font-bold text-sm transition"
 >
 Bannerı Kaldır
@@ -8402,7 +8456,7 @@ Kaydet
 <a href="/admin/degisim-tani" class="text-xs bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 px-3 py-2 rounded-xl font-black transition">
 🔍 Değişim tanılama
 </a>
-<form method="post" action="/admin/update-all" onsubmit="return confirm('Tüm kaynaklar şimdi güncellensin mi?');">
+<form method="post" action="/admin/update-all" data-onay="Tüm kaynaklar şimdi güncellensin mi?">
 <button type="submit" class="text-xs bg-slate-900 hover:bg-slate-700 text-white px-3 py-2 rounded-xl font-black transition">
 ⟳ Tüm kaynakları şimdi güncelle
 </button>
@@ -8510,7 +8564,7 @@ Tümünü Okundu Yap
 <form
 method="post"
 action="/admin/notifications/delete-all"
-onsubmit="return confirm('Tüm bildirimleri silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.');"
+data-onay="Tüm bildirimleri silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
 >
 
 <button
