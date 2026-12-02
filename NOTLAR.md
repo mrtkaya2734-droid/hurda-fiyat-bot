@@ -252,3 +252,17 @@ Sonuç:
   (Google, WhatsApp önizlemesi gibi meşru botlar serbest); adres başına
   hız sınırı; gerçek adres Cloudflare başlığından; büyük istek sınırı;
   admin işlemlerinde başka site kontrolü; robots.txt'ye veri servisleri.
+
+Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
+- 25 senaryonun hepsi beklendiği gibi: tarayıcı, Googlebot, WhatsApp
+  önizlemesi ve UptimeRobot geçiyor; curl/python/scrapy ana sayfada ve veri
+  servislerinde 403; veri servisleri sitenin kendi sayfasından (Sec-Fetch-Site
+  ya da Referer) 200, başlıksız/başka siteden 403; /docs, /redoc,
+  /openapi.json 404; 1 MB gövde 413; başka siteden admin POST 403; hız
+  sınırı 120'den sonra 429; sahte X-Forwarded-For ile sınır atlatılamıyor.
+- Gerçek Chromium (normal Chrome kimliği): ana sayfa açılıyor, /prices,
+  /currency, /lme 200, hiçbir istek engellenmedi, konsol hatası yok.
+  Başsız Chromium'un varsayılan kimliği ("HeadlessChrome") bilerek
+  engelleniyor (Puppeteer/Playwright ile veri çekme).
+- Not: Bu korumalar caydırıcıdır. Sayfadaki fiyatlar HTML'de görünür; tarayıcı
+  gibi davranan kararlı biri hız sınırı içinde yine okuyabilir.
