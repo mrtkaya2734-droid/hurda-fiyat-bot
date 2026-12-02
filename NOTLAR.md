@@ -190,3 +190,26 @@ Son hali (yedek yollar), her adım hemen, aynı turda denenir:
   ekleniyor (ör. HTTP 403). Yalnızca bildirim metni değişir, veri akışı
   değişmez.
 - **Geri dönüş noktası:** `1f128e1` (main).
+
+## 2026-12-02 — Bimel'e giden yolları artırma (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `1f128e1` (main). Bu değişiklik PR #48'e eklenir.
+- Kaynak Bimel'de kalıyor (kullanıcı kararı: Bimel, Hammadde ve fabrikanın
+  kendi sitesi dışında doğru ve güvenilir kaynak yok). Yalnızca aynı Bimel
+  sayfasını getirmenin yöntemleri artırılıyor.
+- Araştırılıp elenenler: Bimel'in başka adresleri (403/404), internet
+  arşivindeki eski kopyalar (Nisan-Mayıs 2026), diğer genel aktarım
+  servisleri (allorigins, codetabs, corsproxy, thingproxy: çalışmadı),
+  SteelRadar (ücretli, eski), yerel hurdacı siteleri (kg fiyatı, tarihsiz).
+- Yeni sıra (her adım hemen, aynı turda):
+  1. Bimel doğrudan; 403/429'da farklı tarayıcı başlıklarıyla bir kez daha
+  2. Aktarım servisi, ham HTML (geçici hatada bir kez daha)
+  3. Aktarım servisi, metin modu (servisin ayrı işleme hattı) — yeni
+  4. Google çeviri sunucusu (en), olmazsa (de) — (de) yeni
+  5. İnternet arşivi "şimdi kaydet" (archive.org sayfayı o an kendisi
+     çeker) — yeni; bu ortamdan erişilemediği için test edilemedi
+  6. Hammadde Piyasası (koruma kuralıyla)
+  7. Kayıtlı fiyatlar korunur
+- Yeni güvence: doğrudan olmayan yoldan gelen liste, sitedeki mevcut
+  listeden eskiyse kullanılmaz. Metin, Google ve arşiv yollarında kalem
+  adları kayıtlı adlarla birebir uyuşmalı.
