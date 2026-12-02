@@ -159,16 +159,31 @@ def _metin_kalemler(metin: str) -> list:
     fiyat_kalibi = re.compile(
         r"(?<!\d)(\d{1,3}(?:\.\d{3})+|\d{4,6})(?:,\d{1,2})?\s*(?:₺|TL)", re.I
     )
-    for i, satir in enumerate(satirlar):
-        m = fiyat_kalibi.search(satir)
-        if not m:
-            continue
+    def ad_satiri(j):
+        # Başlıklar ('## Güncel yerli hurda alım fiyatlari') ve fiyatlı satırlar ad olamaz.
+        if not 0 <= j < len(satirlar):
+            return ""
+        s = satirlar[j]
+        if s.startswith("#") or fiyat_kalibi.search(s):
+            return ""
+        return _temiz_cins(s)
+
+    fiyatli = [(i, m) for i, s in enumerate(satirlar) if (m := fiyat_kalibi.search(s))]
+
+    # Adı fiyatla aynı satırda olmayanlarda ad üstte mi altta mı? Resmi sayfanın
+    # metin aktarımında fiyat önce gelir ('20355 TL' / 'DKP'); üst satırı almak
+    # her fiyatı bir önceki cinse kaydırıyordu.
+    yalin = [i for i, m in fiyatli if not _temiz_cins(satirlar[i][: m.start()])]
+    ad_altta = sum(bool(ad_satiri(i + 1)) for i in yalin) > sum(
+        bool(ad_satiri(i - 1)) for i in yalin
+    )
+
+    for i, m in fiyatli:
         fiyat = fiyat_sayi(m.group())
-        cins = _temiz_cins(satir[: m.start()])
-        if not cins and i > 0:
-            cins = _temiz_cins(satirlar[i - 1])
-        if not cins and i + 1 < len(satirlar) and not fiyat_kalibi.search(satirlar[i + 1]):
-            cins = _temiz_cins(satirlar[i + 1])
+        cins = _temiz_cins(satirlar[i][: m.start()])
+        if not cins:
+            sira = (i + 1, i - 1) if ad_altta else (i - 1, i + 1)
+            cins = next((ad_satiri(j) for j in sira if ad_satiri(j)), "")
         if len(cins) <= 40 and _gecerli(cins, fiyat):
             sonuc.append((cins, fiyat))
     return sonuc

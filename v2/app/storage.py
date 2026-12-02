@@ -1253,6 +1253,8 @@ def _yazim_anahtari(ad):
 
 # Çolakoğlu'nun iki kaynağı aynı cinse farklı ad veriyor; tek ada çevrilir.
 COLAKOGLU_ADLARI = {
+    "dkp": "DKP",
+    "ekstra": "EKSTRA",
     "1grup": "1.GRUP",
     "1kalite": "1.GRUP",
     "2grup": "2.GRUP",
@@ -1304,6 +1306,77 @@ def colakoglu_yazimlarini_birlestir(data):
     gizli = (data.get("gizlenen_kalemler") or {}).get(firma)
     if gizli:
         data["gizlenen_kalemler"][firma] = [ad_bul(x) for x in gizli]
+
+    return colakoglu_kaymis_kayitlari_temizle(data) or degisti
+
+
+COLAKOGLU_SIRA = ("DKP", "EKSTRA", "1.GRUP", "2.GRUP", "TALAŞ")
+
+
+def colakoglu_kaymis_kayitlari_temizle(data):
+    """
+    Metin aktarımında fiyat adından önce yazıldığı için ('20355 TL' / 'DKP')
+    her fiyat bir önceki satırın adına yazılmıştı: başlık ('## Güncel yerli
+    hurda alım fiyatlari') DKP'nin, DKP Ekstra'nın fiyatını almıştı. Başlık
+    kalemi ve bu kaymış turların geçmiş kayıtları silinir.
+    """
+    firma = "colakoglu"
+    degisti = False
+
+    def baslik_mi(ad):
+        return str(ad or "").strip().startswith("#")
+
+    kalemler = (data.get("prices") or {}).get(firma) or {}
+    for ad in [a for a in kalemler if baslik_mi(a)]:
+        kalemler.pop(ad)
+        degisti = True
+
+    gizli = (data.get("gizlenen_kalemler") or {}).get(firma)
+    if gizli and any(baslik_mi(x) for x in gizli):
+        data["gizlenen_kalemler"][firma] = [x for x in gizli if not baslik_mi(x)]
+        degisti = True
+
+    history = data.get("history") or []
+    silinecek = set()
+    turlar = {}
+    for i, h in enumerate(history):
+        if str(h.get("firma_id", "")).strip().casefold() != firma:
+            continue
+        if baslik_mi(h.get("kalem")):
+            silinecek.add(i)
+        else:
+            turlar.setdefault(str(h.get("tarih")), []).append(i)
+
+    # Kaymış tur: kaynak tarihi yok ve her fiyat, sıradaki cinsin o ana kadarki
+    # son fiyatına eşit (DKP = önceki Ekstra, Ekstra = önceki 1.GRUP ...).
+    son = {}
+    for indeksler in turlar.values():
+        kayma = 0
+        for i in indeksler:
+            h = history[i]
+            ad = colakoglu_adi(h.get("kalem"))
+            sira = COLAKOGLU_SIRA.index(ad) if ad in COLAKOGLU_SIRA else -1
+            sonraki = (
+                son.get(COLAKOGLU_SIRA[sira + 1])
+                if 0 <= sira < len(COLAKOGLU_SIRA) - 1
+                else None
+            )
+            if (
+                not h.get("fiyat_tarihi")
+                and sonraki is not None
+                and h.get("fiyat") == sonraki
+                and h.get("fiyat") != son.get(ad)
+            ):
+                kayma += 1
+        if kayma >= 2 and kayma == len(indeksler):
+            silinecek.update(indeksler)
+            continue
+        for i in indeksler:
+            son[colakoglu_adi(history[i].get("kalem"))] = history[i].get("fiyat")
+
+    if silinecek:
+        history[:] = [h for i, h in enumerate(history) if i not in silinecek]
+        degisti = True
 
     return degisti
 
@@ -1483,6 +1556,11 @@ def fiyatlari_toplu_kaydet(
     """
     firma_id_gelen = str(firma_id or "").strip()
     data = load_data()
+
+    # Çolakoğlu'nun eski yazımları ('Ekstra' / 'EKSTRA') ve kaymış kayıtları
+    # her çekimde birleştirilir; açılış bakımı uzak veriye ulaşmasa da düzelir.
+    if firma_id_gelen.casefold() == "colakoglu":
+        colakoglu_yazimlarini_birlestir(data)
 
     prices = data.setdefault("prices", {})
     history = data.setdefault("history", [])
