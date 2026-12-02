@@ -279,3 +279,17 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
 - Admin panelindeki "şifre kaynağı" satırı geçici şifrede kırmızı uyarı
   gösterir.
 - **Geri dönüş noktası:** `ff580fb` (main).
+
+## 2026-12-02 — PR #49 canlıda (main `f61df9a`)
+
+- Canlı kontroller 17/17 geçti: güvenlik başlıkları var; tarayıcı,
+  Googlebot ve WhatsApp önizlemesi geçiyor; curl/python ana sayfada ve veri
+  servislerinde 403; /prices yalnızca sitenin kendi sayfasından 200;
+  /docs, /redoc, /openapi.json 404; robots.txt güncel; 12 firma güncel.
+- Gerçek tarayıcıyla canlı site: 12 firma sayfada, /prices, /currency,
+  /lme 200, engellenen istek ve konsol hatası yok.
+- Yapılacak (kullanıcı): ADMIN_PASS Render'da tanımlı değilse ve şifre
+  panelden belirlenmediyse panel artık geçici şifreyle açılır (Render
+  loglarında). Render'da ADMIN_PASS tanımlanmalı ya da panelden şifre
+  belirlenmeli.
+- **Geri dönüş noktası:** `ff580fb` (PR #49 öncesi main).
