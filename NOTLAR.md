@@ -148,3 +148,31 @@ Sonuç (canlı verinin kopyasında, eski kodla karşılaştırmalı):
   kaynağı) engellenirse de aktarım yolu denenir. Yalnızca hata durumunda
   devreye girer, normal çekim değişmez.
 - Fabrikanın kendi sitesinden çekilenlere dokunulmadı.
+
+Son hali (yedek yollar), her adım hemen, aynı turda denenir:
+
+| Sıra | Bimel kaynaklı (Silvan, Cansan, Diler) | Hammadde kaynaklı (Ekinciler, Toş Çelik) |
+|---|---|---|
+| 1 | Bimel doğrudan (tarayıcı kimliği) | Hammadde doğrudan |
+| 2 | 403/429 gelirse hemen tam tarayıcı başlıklarıyla bir kez daha | Aktarım servisi (r.jina.ai) |
+| 3 | Aktarım servisi (r.jina.ai), geçici hatada 2 sn sonra bir kez daha | Google çeviri sunucusu (adlar kayıtlı adlarla uyuşmalı) |
+| 4 | Google çeviri sunucusu (adlar kayıtlı adlarla uyuşmalı) | Kayıtlı fiyatlar korunur |
+| 5 | Hammadde Piyasası (yalnızca kayıtlı fiyatlarla aynıysa ya da gerçekten yeni listeyse) | |
+| 6 | Kayıtlı fiyatlar korunur, sonraki turda yeniden denenir | |
+
+- Render ücretsiz plan: Bimel ve Cansan/Diler'in Hammadde kontrolü en fazla
+  saatte bir yapılır. Silvan'ın Hammadde'si yalnızca Bimel'e hiçbir yoldan
+  ulaşılamazsa istenir. Normal turda 5 istek, aynı saatteki sonraki turlarda 0.
+  Bimel sayfası okurken bellek tepe noktası yaklaşık 4 MB. Yedek yollar
+  yalnızca hata durumunda çalışır.
+- Bimel doğrudan engellerse 1 saatten başlayıp en fazla 6 saate uzayan
+  aralıklarla yeniden denenir, engel kalkınca kendiliğinden geri dönülür.
+  Geçişlerde admin paneline bir kez bilgi düşer, hiçbir adım insan
+  müdahalesi gerektirmez.
+- Hammadde Piyasası sayfalarının "Son güncelleme" tarihi artık okunuyor
+  (Cansan 17.11, Ekinciler 20.11, Toş Çelik 02.12). Koruma kuralı bu tarihe
+  dayanıyor.
+- Denenen senaryolar: normal, Bimel 403, Bimel 403 + aktarım kapalı, Google
+  adları çevirirse, Bimel tamamen kapalı, Hammadde 403 + aktarım kapalı, her
+  şey kapalı. Hepsinde ya doğru veri geldi ya da kayıtlı doğru fiyatlar
+  korundu. Hiçbirinde eski ya da hatalı veri yazılmadı.

@@ -32,13 +32,17 @@ cansan_hammadde = partial(
 )
 
 # Harici kaynaklar: fabrikaların kendi sitelerinde hurda fiyatı yok.
-# Bimel asıl kaynak (Hammadde Piyasası Silvan'ı oradan aldığını yazıyor);
-# Cansan ve Diler iki kaynaktan da çekilir, fiyat tarihi yeni olan kullanılır.
+# Asıl kaynak Bimel (Hammadde Piyasası Silvan'ı oradan aldığını yazıyor; Cansan'da
+# Bimel 03.12'yi gösterirken Hammadde 17.11'deydi). Sıra: Bimel doğrudan ->
+# Bimel aktarım servisi üzerinden -> Hammadde Piyasası (yalnızca Bimel'e
+# ulaşılamazsa ya da orada gerçekten yeni liste varsa). Hepsi kendiliğinden
+# çalışır; hiçbiri olmazsa mevcut fiyatlar korunur ve sonraki turda yeniden denenir.
 SILVAN_BIMEL = "https://www.bimelmetal.com/silvan-steel-hurda-fiyatlari.html"
 CANSAN_BIMEL = "https://www.bimelmetal.com/cansan_hurda_fiyatlari.html"
 DILER_BIMEL = "https://www.bimelmetal.com/diler_demir_celik_hurda_fiyatlari.html"
+SILVAN_HAMMADDE = "https://www.hammaddepiyasasi.com/fabrika/silvan"
 
-# Bimel adı -> sitede kayıtlı ad (aynı kalem iki adla tutulmasın).
+# Kaynaktaki ad -> sitede kayıtlı ad (aynı kalem iki adla tutulmasın).
 CANSAN_ADLARI = {
     "TOP SİS": "Top Şiş",
     "BONUS": "Bonus",
@@ -52,19 +56,42 @@ DILER_ADLARI = {
     "2.GRUP": "2. Kalite",
     "3.GRUP": "3. Kalite",
 }
+SILVAN_HAMMADDE_ADLARI = {
+    "Ekstra": "EKSTRA OCAKLIK",
+    "1. Kalite": "1.GRUP",
+    "2. Kalite": "2.GRUP",
+    "3. Kalite": "3.GRUP",
+}
 
-silvan = partial(bimel.cek, "silvan", "Silvan Steel", SILVAN_BIMEL)
-
-cansan = partial(
-    bimel.en_guncel,
-    partial(bimel.cek, "cansan", "Cansan", CANSAN_BIMEL, CANSAN_ADLARI),
-    cansan_hammadde,
+# Silvan'da Hammadde, Bimel'in kopyası: yalnızca Bimel'e ulaşılamazsa istenir.
+silvan = partial(
+    bimel.en_dogru,
+    partial(bimel.cek, "silvan", "Silvan Steel", SILVAN_BIMEL),
+    bimel.saatlik(
+        SILVAN_HAMMADDE,
+        bimel.adlari_esle(
+            partial(cek_url, "silvan", "Silvan Steel", SILVAN_HAMMADDE),
+            SILVAN_HAMMADDE_ADLARI,
+        ),
+    ),
+    firma_id="silvan",
+    yeni_liste_bak=False,
 )
 
-diler_en_guncel = partial(
-    bimel.en_guncel,
+# Cansan ve Diler'de Hammadde fabrika duyurusunu okuyor; orada gerçekten yeni
+# liste çıkarsa o kullanılır. Bimel de Hammadde de en fazla saatte bir istenir.
+cansan = partial(
+    bimel.en_dogru,
+    partial(bimel.cek, "cansan", "Cansan", CANSAN_BIMEL, CANSAN_ADLARI),
+    bimel.saatlik(CANSAN_URL, cansan_hammadde),
+    firma_id="cansan",
+)
+
+diler_en_dogru = partial(
+    bimel.en_dogru,
     partial(bimel.cek, "diler", "Diler Demir Çelik", DILER_BIMEL, DILER_ADLARI),
-    diler.cek,
+    bimel.saatlik(diler.URL, diler.cek),
+    firma_id="diler",
 )
 
 
@@ -78,6 +105,6 @@ TUMU = [
     ("kroman", kroman.cek),
     ("hascelik", hascelik.cek),
     ("kardemir", kardemir.cek),
-    ("diler", diler_en_guncel),
+    ("diler", diler_en_dogru),
     ("silvan", silvan),
 ]
