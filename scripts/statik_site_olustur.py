@@ -204,8 +204,11 @@ def main():
 
     istemci = TestClient(uygulama.app)
 
+    # Veri uçları (/prices, /lme, /currency) güvenlik katmanında yalnızca
+    # "site üzerinden" gelen isteklere açık. Statik üretici de uygulamanın
+    # kendi içinden çağırdığı için bu başlıkla kendini site olarak tanıtır.
     def al(adres):
-        cevap = istemci.get(adres)
+        cevap = istemci.get(adres, headers={"Sec-Fetch-Site": "same-origin"})
         if cevap.status_code != 200:
             raise RuntimeError(f"{adres} -> {cevap.status_code}")
         return cevap
