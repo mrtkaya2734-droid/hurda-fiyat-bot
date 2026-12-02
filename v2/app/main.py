@@ -95,11 +95,26 @@ ADMIN_SIFRE_GECICI = not ADMIN_PASS
 
 if ADMIN_SIFRE_GECICI:
     ADMIN_PASS = secrets.token_urlsafe(18)
+
+
+def admin_sifre_uyarisi():
+    """
+    Açılışta, veri yüklendikten sonra: yalnızca ADMIN_PASS tanımlı değilse ve
+    panelden şifre belirlenmemişse geçici şifreyi sunucu kayıtlarına yazar.
+    Panelden şifre belirlendiyse geçici şifre zaten geçersizdir; yazılmaz.
+    """
+    if not ADMIN_SIFRE_GECICI:
+        return
+    try:
+        if (load_data().get("admin_auth") or {}).get("hash"):
+            return
+    except Exception:
+        pass
     print(
-        "UYARI: ADMIN_PASS tanımlı değil. Admin panelinden şifre belirlenmediyse "
-        f"bu açılış için geçici şifre: {ADMIN_PASS} (kullanıcı: {ADMIN_USER}). "
+        "UYARI: ADMIN_PASS tanımlı değil ve panelden şifre belirlenmemiş. "
+        f"Bu açılış için geçici şifre: {ADMIN_PASS} (kullanıcı: {ADMIN_USER}). "
         "Her açılışta değişir; Render'da ADMIN_PASS tanımlayın ya da panelden "
-        "şifre belirleyin. Panelden şifre belirlendiyse bu şifre geçersizdir."
+        "şifre belirleyin."
     )
 
 STALE_MINUTES = 1440
@@ -2372,6 +2387,10 @@ def firma_sonucunu_isle(
             else "-"
         ),
         "kalemler": kalemler,
+        # Sitede kayıtlı fiyatı bu çekimde gerçekten değişen kalem sayısı.
+        # (kalemler[*]["degisim"] kaynağın yazdığı eski fiyata göre olabilir;
+        # fiyat bizde değişmese de "+500" kalır.)
+        "degisen": len(onceki_fiyatlar),
     }
 
 
@@ -2579,20 +2598,19 @@ def _verileri_guncelle_calistir():
                 f"({len(sonuc['kalemler'])} kalem) [{sure:.1f} sn]"
             )
 
-            # Başarılı güncelleme bildirimi yalnızca gerçekten fiyat
-            # değişikliği olduğunda oluşturulur.
-            fiyat_degisti = any(
-                str(kalem.get("degisim", "")).strip() not in {"", "0 TL"}
-                for kalem in sonuc.get("kalemler", [])
-            )
+            # Başarılı güncelleme bildirimi yalnızca sitede kayıtlı fiyat
+            # gerçekten değiştiğinde oluşturulur. (Eskiden kaynağın yazdığı
+            # "+500" farkına bakılıyordu; Erdemir, İsdemir ve Bimel kaynaklı
+            # firmalarda fiyat değişmese de her turda bildirim çıkıyordu.)
+            degisen = int(sonuc.get("degisen") or 0)
 
-            if fiyat_degisti:
+            if degisen:
                 bildirim_ekle(
                     firma_id,
                     "basarili_guncelleme",
                     (
                         f"{sonuc['baslik']} fiyatları değişti. "
-                        f"{len(sonuc['kalemler'])} fiyat kalemi güncellendi."
+                        f"{degisen} fiyat kalemi güncellendi."
                     ),
                 )
 
@@ -3295,6 +3313,7 @@ async def lifespan(app):
     colakoglu_kaynagini_duzelt()
     veri_bakimi_uygula()
     yedek_temizligi_uygula()
+    admin_sifre_uyarisi()
 
     if AUTO_UPDATE_ENABLED:
         print(

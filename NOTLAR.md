@@ -279,3 +279,37 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
 - Admin panelindeki "şifre kaynağı" satırı geçici şifrede kırmızı uyarı
   gösterir.
 - **Geri dönüş noktası:** `ff580fb` (main).
+
+## 2026-12-02 — PR #49 canlıda (main `f61df9a`)
+
+- Canlı kontroller 17/17 geçti: güvenlik başlıkları var; tarayıcı,
+  Googlebot ve WhatsApp önizlemesi geçiyor; curl/python ana sayfada ve veri
+  servislerinde 403; /prices yalnızca sitenin kendi sayfasından 200;
+  /docs, /redoc, /openapi.json 404; robots.txt güncel; 12 firma güncel.
+- Gerçek tarayıcıyla canlı site: 12 firma sayfada, /prices, /currency,
+  /lme 200, engellenen istek ve konsol hatası yok.
+- Yapılacak (kullanıcı): ADMIN_PASS Render'da tanımlı değilse ve şifre
+  panelden belirlenmediyse panel artık geçici şifreyle açılır (Render
+  loglarında). Render'da ADMIN_PASS tanımlanmalı ya da panelden şifre
+  belirlenmeli.
+- **Geri dönüş noktası:** `ff580fb` (PR #49 öncesi main).
+
+## 2026-12-02 — Yanlış "fiyatları değişti" bildirimi ve şifre satırı (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `f61df9a` (main).
+- Canlı bildirimlerde hata kodu çalışıyor: "Bimel doğrudan erişimde hata
+  verdi (HTTP 403)". Bimel'in Render sunucusunu engellediği kesinleşti; veri
+  her seferinde aynı turda aktarım yolundan geliyor.
+- Sorun: "X fiyatları değişti. N fiyat kalemi güncellendi." bildirimi,
+  fiyat bizde değişmediği hâlde üretiliyordu. Koşul, kaynağın kendi yazdığı
+  eski fiyata göre değişimin 0'dan farklı olmasıydı; kaynak "+500" yazdığı
+  sürece her turda tekrar bildirim çıkıyordu (Erdemir, İsdemir eskiden beri;
+  Bimel'in değişim sütunu okununca Silvan, Cansan, Diler de eklendi).
+  Bildirim listesi sınırlı olduğu için dosya şişmiyor ama yanlış bildirimler
+  gerçek hata bildirimlerini listeden itiyordu. Telefon bildirimleri (alarm,
+  günlük özet) ayrı, etkilenmiyor.
+- Düzeltme: Bildirim yalnızca sitede kayıtlı fiyat gerçekten değiştiğinde
+  oluşur; mesajdaki sayı gerçekten değişen kalem sayısıdır. Kartlardaki
+  "+500" gösterimi değişmez.
+- Ayrıca: "geçici şifre" satırı yalnızca panelden şifre belirlenmemişse
+  sunucu kayıtlarına yazılır (kullanıcı panelden şifre belirlemiş).
