@@ -1446,6 +1446,26 @@ def silvan_18_kasim_gecmisini_ekle(data):
     return degisti
 
 
+def silvan_otomatige_al(data):
+    """
+    Silvan fiyatları elle girilmişti ama kaynakla aynıydı; kaynak (Bimel)
+    artık otomatik çekiliyor. Elle girilen fiyat otomatikle aynıysa kaldırılır,
+    yoksa elle girilen fiyat aynen sürer (otomatik güncelleme onu ezmez).
+    Tek seferlik; sonradan admin panelinden girilen elle fiyatlara dokunmaz.
+    """
+    bayrak = "silvan_otomatik_20261202"
+    if data.get(bayrak):
+        return False
+
+    for bilgi in ((data.get("prices") or {}).get("silvan") or {}).values():
+        manuel = bilgi.get("manuel_fiyat")
+        if manuel is not None and manuel == bilgi.get("otomatik_fiyat"):
+            bilgi["manuel_fiyat"] = None
+
+    data[bayrak] = True
+    return True
+
+
 def veriyi_duzelt(data):
     """
     Mevcut kayıtları temizler (idempotent). Değişiklik olduysa True döner.
@@ -1456,6 +1476,7 @@ def veriyi_duzelt(data):
     degisti = colakoglu_yazimlarini_birlestir(data)
     degisti = iskonto_kalemlerini_gizle(data) or degisti
     degisti = silvan_18_kasim_gecmisini_ekle(data) or degisti
+    degisti = silvan_otomatige_al(data) or degisti
 
     prices = data.get("prices", {})
     for firma_id, kalemler in list(prices.items()):

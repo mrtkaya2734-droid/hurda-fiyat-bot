@@ -112,3 +112,14 @@ Değişiklik öncesi değerler:
   Top Şiş, TALAŞ -> Talaş Hurdası ...; Diler: 1.GRUP -> 1. Kalite ...).
   Böylece aynı kalem iki adla tutulmaz.
 - Bimel'e tarayıcı kimliğiyle ve her sayfa için en fazla saatte bir gidilir.
+
+Sonuç (canlı verinin kopyasında, eski kodla karşılaştırmalı):
+- Silvan: Bimel'den otomatik çekiliyor (403 çözüldü). Değişimler +500,
+  tarih 25.11, iskonto satırı yok.
+- Cansan: Bimel'deki 03.12.2026 listesine geçti. DKP 19.600 (+500), Top Şiş
+  19.400, Bonus 18.600, İmalat 17.600, Talaş Hurdası 15.500 (+1.000). Yeni
+  kalem: Ekstra 12.400 (Bimel'de var, Hammadde Piyasası'nda yok).
+- Diler: Fiyatlar aynı, tarih 25.11, kaynak Bimel.
+- Kroman: BONUS.
+- Çolakoğlu, Ekinciler, Erdemir, İsdemir, Asil, Hasçelik, Kardemir,
+  Toş Çelik: birebir aynı.
