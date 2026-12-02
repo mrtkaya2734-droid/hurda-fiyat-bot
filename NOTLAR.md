@@ -225,3 +225,30 @@ Sonuç:
   kapalıyken kayıtlı fiyatlar korundu.
 - Normal durumda ekrana giden veri önceki sürümle birebir aynı. Ek yollar
   yalnızca hata durumunda çalışır, Render'a normal turda ek yük yok.
+
+## 2026-12-02 — PR #48 canlıda; güvenlik sıkılaştırması (geri dönüş noktası)
+
+- PR #48 birleşti (main `ff580fb`), canlıda doğrulandı: 18:17 turunda 12
+  firma "güncel", Silvan/Cansan/Diler Bimel'le birebir aynı ve eksiksiz.
+- **Geri dönüş noktası:** `ff580fb` (main).
+- Güvenlik incelemesi bulguları (değişiklik öncesi):
+  - `/docs`, `/redoc`, `/openapi.json` herkese açık; admin dahil 43 adresi
+    listeliyor.
+  - Güvenlik başlıkları yok (X-Frame-Options, HSTS, nosniff, Referrer-Policy).
+  - `/prices`, `/history`, `/compare`, `/today-changes`, `/currency`, `/lme`
+    herkese JSON veriyor; tek komutla çekilebiliyor.
+  - Ziyaretçi adresi X-Forwarded-For'un ilk değerinden okunuyor (ziyaretçi
+    değiştirebilir); admin deneme sınırının adres başı kısmı atlatılabilir
+    (genel sınır 40/10 dk sürüyor).
+  - Varsayılan admin şifresi `hurda123` (ADMIN_PASS tanımlı değilse ve
+    panelden değiştirilmediyse geçerli). Kullanıcıya soruldu, bu adımda
+    dokunulmadı.
+  - İyi olanlar: PBKDF2 şifre, imzalı oturum çerezi (HttpOnly, Secure,
+    SameSite=Strict), giriş deneme sınırı, push abone sınırı, depoda gizli
+    anahtar yok.
+- Yapılacaklar: belgeleri kapat; güvenlik başlıkları; veri servisleri
+  yalnızca sitenin kendi sayfasından (Sec-Fetch-Site / Origin / Referer);
+  bilinen veri çekme araçlarının (curl, python, scrapy...) engellenmesi
+  (Google, WhatsApp önizlemesi gibi meşru botlar serbest); adres başına
+  hız sınırı; gerçek adres Cloudflare başlığından; büyük istek sınırı;
+  admin işlemlerinde başka site kontrolü; robots.txt'ye veri servisleri.
