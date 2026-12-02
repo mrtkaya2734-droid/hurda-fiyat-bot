@@ -367,3 +367,70 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
 - Zararlı kalem adı (<img onerror>) düz metin göründü, çalışmadı. Kaçış
   unutulmuş gibi sayfaya doğrudan sokulan onerror ve svg onload da CSP ile
   engellendi.
+
+## 2026-12-02 — PR #51 canlıda (main `b4e04a1`)
+
+- Yeni sürüm 18:59'da canlıda (robots.txt'de /admin satırı yok).
+- Canlı kontroller 18/18 geçti: sıkı CSP (7 <script> etiketinin hepsi
+  anahtarlı), güvenlik başlıkları, UptimeRobot HEAD 200, Googlebot ve
+  WhatsApp 200, curl 403, /prices betik 403 / sitenin sayfasından 200,
+  /system-status girişsiz 401, /docs /redoc /openapi.json 404, robots.txt
+  hassas yolları listelemiyor ve /prices açık, 12 firma güncel.
+- Gerçek Chrome ile canlı site: tüm firmalar, Tailwind stilleri, Fiyat Gör ve
+  seçim çalışıyor; CSP ihlali ve konsol hatası yok.
+- UptimeRobot var, aralık 5 dakika (kullanıcı teyidi); Render'ın 15 dakikalık
+  uyku eşiğinin altında.
+- Admin sayfaları canlıda kullanıcı tarafından kontrol edilmeli (yerelde
+  CSP ihlali olmadan çalıştı).
+- **Geri dönüş noktası:** `4ae7436` (PR #51 öncesi main).
+
+## 2026-12-02 — Kaynak bağlantılarını siteden kaldırma ve işlev taraması (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `b4e04a1` (main).
+- Canlıda 12 firmanın 12'si sayfada görünüyor (önceki notta tarayıcı testi
+  örnek olarak 8 adı aramıştı).
+- Kullanıcı isteği: firma kaynak bağlantıları herkese açık sitede
+  görünmesin (firma kartlarındaki "Kaynak ↗" düğmesi ve yan menüdeki
+  firma listesinin ↗ bağlantıları), yalnızca admin panelinde görünsün.
+- Değişiklik öncesi:
+  - Firma kartı: "Kaynak ↗" düğmesi (item.url).
+  - Yan menü firma listesi: satırlar kaynağa bağlantı, adın yanında ↗,
+    altında "Kaynağa gitmek için satıra tıklayın" notu.
+  - /prices yanıtı her firma için kaynak adresini ("url") içeriyordu
+    (geliştirici araçlarından görülebiliyordu).
+  - Admin firma listesinde kaynak görünmüyordu (yalnızca düzenleme sayfasında).
+- Yapılacak: ikisi kaldırılacak, /prices'tan "url" çıkarılacak, admin firma
+  listesine kaynak bağlantısı eklenecek; ardından tüm işlevler (karşılaştırma,
+  alarm, paylaşım, Excel/PDF, arama, grafikler, sıralamalar, LME, döviz,
+  tema, admin) gerçek tarayıcıda test edilecek, bulunan hatalar düzeltilecek.
+
+Sonuç (yerelde gerçek Chromium ile 26/26 işlev testi; CSP ihlali, JS hatası,
+başarısız istek yok):
+- Kaynak bağlantıları herkese açık sitede yok: firma kartlarındaki
+  "Kaynak ↗" düğmesi ve yan menüdeki bağlantılar kaldırıldı (kutunun adı
+  "🕒 Veri Durumu"); /prices yanıtında "url" yok; Excel, PDF ve WhatsApp
+  metinlerinde kaynak adresi yok. Admin firma listesinde her firmanın
+  "Kaynak ↗" bağlantısı var (12/12).
+- Bulunan ve düzeltilen hatalar:
+  1. Firma Karşılaştır kalem adını birebir eşliyordu: DKP'de Kardemir
+     ("DKP Hurda") yoktu; yan menüdeki "Fiyat Sıralaması" ile farklı sonuç
+     veriyordu. Artık aynı gruplamayı kullanıyor, sayfadaki veriden
+     hesaplanıyor (sunucuya istek yok), firmanın kendi kalem adı gösteriliyor.
+     DKP: 12 firma, Kardemir 21.700 en üstte.
+  2. Fiyatlar 3 dakikada bir yenilenirken araç işleyicileri ilk yüklemedeki
+     veriyi kullanıyordu (hesaplayıcı eski fiyatla hesaplıyordu) ve seçim
+     kutuları her yenilemede sıfırlanıyordu. Artık güncel veri okunuyor,
+     seçimler korunuyor.
+  3. "Firma Karşılaştır" ya da "Fiyat Alarmı" açılınca yan menüdeki "Fiyat
+     geçmişi ve grafik" kutusu gizleniyor ve geri gelmiyordu. Düzeltildi.
+  4. Alarm eklenince/silinince yan menüdeki "Alarmlarım" kutusu
+     güncellenmiyordu. Düzeltildi.
+  5. Alarmda firma seçilince kalem listesi daralmıyordu (o firmada olmayan
+     kaleme alarm kurulabiliyordu). Artık yalnızca seçilen firmanın kalemleri.
+  6. Kullanılmayan admin kalıntısı manuelFiyatSil herkese açık sayfadan
+     kaldırıldı.
+- Çalıştığı doğrulananlar: özet kutuları, 12 kart ve Fiyat Gör, arama,
+  geçmiş grafiği, hesaplayıcı, alarm, Excel, PDF, WhatsApp (genel ve kart),
+  En Yüksek Fiyatlar, Veri Durumu, Son Değişimler, Fiyat Sıralaması, LME,
+  döviz, tema, bildirim düğmesi, mobil görünüm (taşma yok), admin giriş,
+  sekmeler, firma düzenleme, yedekler, değişim tanısı, şifre, sistem durumu.
