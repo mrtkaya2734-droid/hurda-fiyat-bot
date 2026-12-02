@@ -383,3 +383,23 @@ Sonuç (yerelde, test istemcisi ve gerçek Chromium ile):
 - Admin sayfaları canlıda kullanıcı tarafından kontrol edilmeli (yerelde
   CSP ihlali olmadan çalıştı).
 - **Geri dönüş noktası:** `4ae7436` (PR #51 öncesi main).
+
+## 2026-12-02 — Kaynak bağlantılarını siteden kaldırma ve işlev taraması (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `b4e04a1` (main).
+- Canlıda 12 firmanın 12'si sayfada görünüyor (önceki notta tarayıcı testi
+  örnek olarak 8 adı aramıştı).
+- Kullanıcı isteği: firma kaynak bağlantıları herkese açık sitede
+  görünmesin (firma kartlarındaki "Kaynak ↗" düğmesi ve yan menüdeki
+  firma listesinin ↗ bağlantıları), yalnızca admin panelinde görünsün.
+- Değişiklik öncesi:
+  - Firma kartı: "Kaynak ↗" düğmesi (item.url).
+  - Yan menü firma listesi: satırlar kaynağa bağlantı, adın yanında ↗,
+    altında "Kaynağa gitmek için satıra tıklayın" notu.
+  - /prices yanıtı her firma için kaynak adresini ("url") içeriyordu
+    (geliştirici araçlarından görülebiliyordu).
+  - Admin firma listesinde kaynak görünmüyordu (yalnızca düzenleme sayfasında).
+- Yapılacak: ikisi kaldırılacak, /prices'tan "url" çıkarılacak, admin firma
+  listesine kaynak bağlantısı eklenecek; ardından tüm işlevler (karşılaştırma,
+  alarm, paylaşım, Excel/PDF, arama, grafikler, sıralamalar, LME, döviz,
+  tema, admin) gerçek tarayıcıda test edilecek, bulunan hatalar düzeltilecek.
