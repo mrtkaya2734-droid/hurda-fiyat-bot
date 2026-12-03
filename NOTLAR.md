@@ -525,3 +525,11 @@ Sonuç (yerelde; işlev testi 26/26, CSP ihlali / JS hatası yok):
   sunmak derleme adımı gerektirir ve tüm stili bozma riski taşır (ayrı iş).
 - Doğrulama: eşzamanlılık testi (30 yazma, hiç kayıp yok), CSP enjeksiyon,
   Çolakoğlu TLS, tam işlev testi 26/26.
+
+## 2026-12-03 — Defter: yerel ön muhasebe programı (yeni, ayrı klasör)
+
+- `muhasebe/` klasöründe, fiyat botundan tamamen bağımsız yeni bir program.
+  Render'daki uygulamaya ve `v2/` koduna dokunulmadı.
+- Çalıştırma: `muhasebe/Baslat.bat` (Windows) ya da `python3 muhasebe/sunucu.py`.
+- Veriler `muhasebe/veri/` altında (git'e girmez). Geri almak için klasörü
+  silmek yeterli.

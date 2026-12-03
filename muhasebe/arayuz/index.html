@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Defter · Ön Muhasebe</title>
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <script src="tema.js"></script>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <div class="uygulama">
+    <aside class="kenar" id="kenar">
+      <a class="logo" href="#/panel" aria-label="Defter ana sayfa">
+        <img src="ikon.svg" alt="" width="32" height="32">
+        <span><b>Defter</b><small>Ön muhasebe</small></span>
+      </a>
+      <nav class="menu" id="menu" aria-label="Ana menü"></nav>
+      <div class="kenar-alt">
+        <div class="firma" id="firma-adi"></div>
+        <button class="tema-dugme" id="tema-dugme" type="button"></button>
+      </div>
+    </aside>
+    <div class="perde" id="perde"></div>
+    <main class="icerik">
+      <header class="ust">
+        <button class="ikon-dugme menu-ac" id="menu-ac" type="button" aria-label="Menüyü aç"></button>
+        <div class="ust-baslik">
+          <div class="kirinti" id="kirinti"></div>
+          <h1 id="baslik">Defter</h1>
+          <p id="alt-baslik"></p>
+        </div>
+        <div class="ust-eylemler" id="eylemler"></div>
+      </header>
+      <div class="sayfa" id="sayfa" tabindex="-1"></div>
+    </main>
+  </div>
+  <div id="modal-kok"></div>
+  <div class="bildirimler" id="bildirimler" aria-live="polite"></div>
+  <div class="ipucu" id="ipucu" role="tooltip" hidden></div>
+  <script src="cekirdek.js"></script>
+  <script src="uygulama.js"></script>
+</body>
+</html>
