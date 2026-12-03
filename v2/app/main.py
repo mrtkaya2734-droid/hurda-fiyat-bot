@@ -1154,7 +1154,7 @@ def _lme_verilerini_cek_asil():
         usd_tl = (
             doviz.get("veriler", {})
             .get("USD", {})
-            .get("alis")
+            .get("kur")
         )
     except Exception:
         usd_tl = None
@@ -3629,9 +3629,8 @@ def _kur_kaydi(kod, alis, satis, tur, tarih):
         return None
     alis = alis if alis is not None else satis
     satis = satis if satis is not None else alis
-    # Diğer kaynaklarla tutarlı olsun diye tek (orta) kur kullanılır.
+    # Alış ve satış kaynaktaki gibi gösterilir; tek kur gereken yerler için orta kur.
     orta = (alis + satis) / 2
-    alis = satis = orta
     alt, ust = _KUR_ARALIK[kod]
     if not (alt <= alis <= ust and alt <= satis <= ust):
         raise ValueError(f"{kod} değeri makul aralık dışında: {alis}/{satis}")
@@ -3640,7 +3639,7 @@ def _kur_kaydi(kod, alis, satis, tur, tarih):
         "birim": "1 gram" if kod == "ALTIN" else "1",
         "alis": alis,
         "satis": satis,
-        "kur": alis,
+        "kur": orta,
         "kur_turu": tur,
         "tarih": tarih,
         "canli": True,
