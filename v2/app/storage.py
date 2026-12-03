@@ -1,3 +1,4 @@
+import functools
 import json
 import unicodedata
 import os
@@ -58,6 +59,30 @@ SUPABASE_BUCKET = os.getenv(
 
 _SUPABASE_DATA_SYNCED = False
 _SAVE_LOCK = threading.Lock()
+
+# Oku–değiştir–yaz aralığını saran kilit (RLock: iç içe kullanım güvenli).
+# Aynı anda çalışan yazıcılar (fiyat turu, bildirim gönderimi, abonelik,
+# elle fiyat) birbirinin değişikliğini silmesin. _SAVE_LOCK yalnızca yazma
+# ANINI korur; bu kilit load_data()->save_data() arasını da korur.
+VERI_KILIDI = threading.RLock()
+
+
+@contextmanager
+def veri_islemi():
+    """`with veri_islemi() as data:` -> kilit altında yükler, blok sonunda yazar."""
+    with VERI_KILIDI:
+        data = load_data()
+        yield data
+        save_data(data)
+
+
+def kilitli(fn):
+    """Oku–değiştir–yaz yapan fonksiyonu VERI_KILIDI altında çalıştırır."""
+    @functools.wraps(fn)
+    def sarmal(*a, **k):
+        with VERI_KILIDI:
+            return fn(*a, **k)
+    return sarmal
 
 # Toplu yazım sırasında data.json Supabase'e her kayıtta değil, blok
 # sonunda bir kez gönderilir. Render'ın giden bant genişliği kotası
@@ -1630,6 +1655,7 @@ def manuel_gecmisi_tamamla(data):
     return eklenen
 
 
+@kilitli
 def fiyatlari_toplu_kaydet(
     firma_id,
     kalemler,
@@ -1749,6 +1775,7 @@ def fiyat_getir(
 # MANUEL FİYAT KAYDET
 # =========================================================
 
+@kilitli
 def manuel_fiyat_kaydet(
     firma_id,
     kalem,
@@ -1819,6 +1846,7 @@ def manuel_fiyat_kaydet(
 # MANUEL FİYAT SİL
 # =========================================================
 
+@kilitli
 def manuel_fiyat_sil(
     firma_id,
     kalem
@@ -1902,6 +1930,7 @@ def manuel_fiyat_sil(
 # BİLDİRİM EKLE
 # =========================================================
 
+@kilitli
 def bildirim_ekle(
     firma_id,
     tur,

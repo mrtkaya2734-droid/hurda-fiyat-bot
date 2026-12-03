@@ -53,7 +53,12 @@ BILINEN_CINSLER = (
 def _get(url: str, timeout=(4, 8)) -> requests.Response:
     # robots.txt kontrolü bilinçli olarak atlanır: bu adres kullanıcının
     # kendi takip ettiği resmi fiyat sayfasıdır.
-    r = requests.get(url, headers=HEADERS, timeout=timeout, verify=False)
+    # TLS sertifikası doğrulanır (araya giren biri sahte fiyat gönderemesin).
+    # İstisna: client.colakoglu.com.tr API alt alan adının sertifikası
+    # satıcı tarafında bozuk; o yalnızca bir yedek yöntemdir, doğrulama orada
+    # kapatılır. Ana sayfa ve diğer yöntemler doğrulanır.
+    dogrula = "client.colakoglu.com.tr" not in url
+    r = requests.get(url, headers=HEADERS, timeout=timeout, verify=dogrula)
     r.raise_for_status()
     return r
 

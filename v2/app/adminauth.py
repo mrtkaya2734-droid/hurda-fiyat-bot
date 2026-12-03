@@ -53,6 +53,13 @@ def sifre_degistir(data: dict, yeni_sifre: str) -> None:
 
 
 def _oturum_anahtari(data: dict) -> bytes:
+    # Tercih sırası: ortam değişkeni (ADMIN_SESSION_SECRET). Tanımlıysa anahtar
+    # data.json'a hiç yazılmaz; böylece yedeklerde/indirmede yer almaz. Çalınan
+    # bir oturum imza anahtarı, şifre bilinmeden geçerli çerez üretmeye yarar.
+    env = os.getenv("ADMIN_SESSION_SECRET", "").strip()
+    if len(env) >= 32:
+        return env.encode("utf-8")
+
     kayit = data.setdefault("admin_auth", {})
     if not kayit.get("secret"):
         kayit["secret"] = secrets.token_hex(32)
@@ -78,12 +85,17 @@ def oturum_gecerli_mi(data: dict, token: str, kullanici: str) -> bool:
     if bitis < time.time():
         return False
 
-    kayit = data.get("admin_auth") or {}
-    if not kayit.get("secret"):
-        return False
+    env = os.getenv("ADMIN_SESSION_SECRET", "").strip()
+    if len(env) >= 32:
+        anahtar = env.encode("utf-8")
+    else:
+        kayit = data.get("admin_auth") or {}
+        if not kayit.get("secret"):
+            return False
+        anahtar = kayit["secret"].encode("utf-8")
 
     beklenen = hmac.new(
-        kayit["secret"].encode("utf-8"), f"{kullanici}|{bitis}".encode("utf-8"), hashlib.sha256
+        anahtar, f"{kullanici}|{bitis}".encode("utf-8"), hashlib.sha256
     ).hexdigest()
 
     return hmac.compare_digest(imza, beklenen)
