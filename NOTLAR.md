@@ -525,3 +525,12 @@ Sonuç (yerelde; işlev testi 26/26, CSP ihlali / JS hatası yok):
   sunmak derleme adımı gerektirir ve tüm stili bozma riski taşır (ayrı iş).
 - Doğrulama: eşzamanlılık testi (30 yazma, hiç kayıp yok), CSP enjeksiyon,
   Çolakoğlu TLS, tam işlev testi 26/26.
+
+## 2026-12-03 — PR #55 canlıda (main `f91d69c`)
+
+- Canlı: push rastgele adres 400, parçalı 2 MB 413, CSP tek nonce ve yer
+  tutucu sızıntısı yok; güvenlik 18/18; 12/12 firma kaynağıyla aynı.
+- İşlev testi 17/18 görünmesi gerçek hata değil: test betiğindeki sabit
+  Silvan DKP değeri bayatlamıştı (kaynakta 20.350 -> 20.360); hesaplayıcı
+  doğru (20.360×2=40.720). Diğer 25 işlev tam.
+- **Geri dönüş noktası:** `f91d69c` (main).
