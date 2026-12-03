@@ -9258,6 +9258,7 @@ content="Güncel hurda ve demir çelik fiyatları."
 try { if (localStorage.getItem("hurdaTema") !== "light") { document.documentElement.classList.add("dark"); } } catch (e) { document.documentElement.classList.add("dark"); }
 </script>
 <link rel="canonical" href="__BASE_URL__/">
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2954/2954884.png">
 <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2954/2954884.png">
 <script nonce="__CSP_NONCE__" type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"Hurda Fiyatları","url":"__BASE_URL__/","inLanguage":"tr-TR","description":"Fabrika hurda alım fiyatları, LME ve döviz verileri."}
