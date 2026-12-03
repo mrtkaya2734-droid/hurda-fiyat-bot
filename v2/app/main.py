@@ -13373,9 +13373,42 @@ const HURDA_CINS_ESLER = {
     ozelekstra: "Ekstra",
     bonus: "Bonus",
     talas: "Talaş",
+    talashurdasi: "Talaş",
+    ekstraocaklik: "Ekstra",
     pik: "Pik",
     makas: "Makas",
 };
+
+// Fiyat/firma araması: Türkçe harfsiz (colakoglu), büyük harf (ISDEMIR),
+// boşluksuz ve noktasız (20355) yazımlar da eşleşir. Yalnızca kartları
+// gizler/gösterir; veriye dokunmaz.
+function fiyatAramasiniUygula() {
+    const kutu = document.getElementById("fiyatArama");
+    const liste = document.getElementById("firmaListesi");
+    if (!kutu || !liste) return;
+
+    const aranan = hurdaKatla(kutu.value);
+    const kartlar = liste.querySelectorAll(".price-card");
+    let gorunen = 0;
+
+    kartlar.forEach(function(kart) {
+        const uygun = !aranan || hurdaKatla(kart.textContent).includes(aranan);
+        kart.style.display = uygun ? "" : "none";
+        if (uygun) gorunen++;
+    });
+
+    let mesaj = document.getElementById("fiyatAramaSonucYok");
+    if (!mesaj) {
+        mesaj = document.createElement("div");
+        mesaj.id = "fiyatAramaSonucYok";
+        mesaj.className = "hidden rounded-xl border border-dashed border-slate-300 p-4 text-center text-sm font-bold text-slate-500";
+        mesaj.setAttribute("role", "status");
+        liste.insertAdjacentElement("afterend", mesaj);
+    }
+    const bos = Boolean(aranan) && kartlar.length > 0 && gorunen === 0;
+    mesaj.textContent = bos ? "“" + kutu.value.trim() + "” ile eşleşen fiyat bulunamadı." : "";
+    mesaj.classList.toggle("hidden", !bos);
+}
 
 function hurdaCinsAnahtari(cins) {
     const katli = hurdaKatla(cins);
@@ -13794,16 +13827,11 @@ function marketToolsInit(result) {
 
     const search = document.getElementById("fiyatArama");
     if (search && search.dataset.bound !== "1") {
-        search.addEventListener("input", function() {
-            const needle = String(search.value || "").trim().toLocaleLowerCase("tr-TR");
-
-            document.querySelectorAll("#firmaListesi .price-card").forEach(function(card) {
-                const text = String(card.textContent || "").toLocaleLowerCase("tr-TR");
-                card.style.display = !needle || text.includes(needle) ? "" : "none";
-            });
-        });
+        search.addEventListener("input", fiyatAramasiniUygula);
         search.dataset.bound = "1";
     }
+    // Liste yenilendiğinde de arama korunur.
+    fiyatAramasiniUygula();
 
     const firmSelect = document.getElementById("historyFirmSelect");
     const alarmFirm = document.getElementById("alarmFirm");
