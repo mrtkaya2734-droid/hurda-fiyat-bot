@@ -1,0 +1,16 @@
+# Windows dosya özellikleri (Defter.exe > Özellikler > Ayrıntılar)
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1, 1, 0, 0), prodvers=(1, 1, 0, 0), mask=0x3f, flags=0x0,
+                    OS=0x40004, fileType=0x1, subtype=0x0, date=(0, 0)),
+  kids=[
+    StringFileInfo([StringTable('041F04B0', [
+      StringStruct('CompanyName', 'Defter'),
+      StringStruct('FileDescription', 'Defter - On Muhasebe'),
+      StringStruct('FileVersion', '1.1.0'),
+      StringStruct('InternalName', 'Defter'),
+      StringStruct('OriginalFilename', 'Defter.exe'),
+      StringStruct('ProductName', 'Defter'),
+      StringStruct('ProductVersion', '1.1.0')])]),
+    VarFileInfo([VarStruct('Translation', [0x041F, 1200])])
+  ]
+)

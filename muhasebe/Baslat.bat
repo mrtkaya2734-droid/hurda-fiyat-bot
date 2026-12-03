@@ -1,18 +1,18 @@
 @echo off
-title Defter - On Muhasebe
+rem Defteri konsol penceresi olmadan, kendi penceresinde acar.
 cd /d "%~dp0"
-where py >nul 2>nul
+where pyw >nul 2>nul
 if %errorlevel%==0 (
-  py -3 sunucu.py
-  goto son
+  start "" pyw -3 "%~dp0defter.pyw"
+  exit /b
 )
-where python >nul 2>nul
+where pythonw >nul 2>nul
 if %errorlevel%==0 (
-  python sunucu.py
-  goto son
+  start "" pythonw "%~dp0defter.pyw"
+  exit /b
 )
 echo.
-echo Python bulunamadi. https://www.python.org/downloads/ adresinden kurun.
-echo Kurulumda "Add python.exe to PATH" kutusunu isaretleyin.
-:son
+echo Python bulunamadi. https://www.python.org/downloads/ adresinden kurun
+echo ve kurulumda "Add python.exe to PATH" kutusunu isaretleyin.
+echo Python kurmadan kullanmak icin Defter.exe surumunu indirin (README).
 pause

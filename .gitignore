@@ -19,3 +19,5 @@ site/
 
 # Defter (muhasebe) verileri
 muhasebe/veri/
+muhasebe/build/
+muhasebe/dist/

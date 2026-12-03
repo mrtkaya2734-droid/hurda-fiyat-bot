@@ -1,6 +1,7 @@
-"""Defter — yerel ön muhasebe programı.
+"""Defter — yerel ön muhasebe programı (HTTP sunucusu ve API).
 
-Çalıştırma:  python sunucu.py           (tarayıcıda kendiliğinden açılır)
+Masaüstü uygulaması olarak açmak için: defter.pyw (bkz. masaustu.py).
+Konsolda çalıştırma:  python sunucu.py   (tarayıcıda açılır, Ctrl+C ile kapanır)
 Seçenekler:  --port 8765  --veri <klasör>  --tarayici-acma
 
 Yalnızca bu bilgisayardan (127.0.0.1) erişilebilir. Ek kurulum gerekmez:
@@ -12,17 +13,19 @@ import datetime as dt
 import json
 import mimetypes
 import re
+import subprocess
 import sys
 import threading
+import time
 import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import sistem
 from veritabani import Hata, Muhasebe, json_dok
 
-KOK = Path(__file__).resolve().parent
-ARAYUZ = KOK / "arayuz"
+ARAYUZ = sistem.ARAYUZ.resolve()
 EN_BUYUK_GOVDE = 20 * 1024 * 1024  # yedek dosyaları için 20 MB
 
 ROTALAR = []
@@ -41,6 +44,52 @@ def rota(yontem, desen):
 # Her işleyici (uygulama, eşleşme parametreleri, sorgu, gövde) alır.
 
 BASIT = "(cariler|hesaplar|kategoriler|urunler)"
+
+
+@rota("GET", "/api/sistem")
+def _sistem(m, p, q, g):
+    return {"uygulama": "defter", "surum": sistem.SURUM, "isletim": sistem.isletim(),
+            "masaustu": SUNUCU.pencereler is not None,
+            "veri_klasoru": str(SUNUCU.veri_klasoru),
+            "kisayol": sistem.isletim() == "windows"}
+
+
+@rota("POST", "/api/nabiz")
+def _nabiz(m, p, q, g):
+    if SUNUCU.pencereler:
+        SUNUCU.pencereler.nabiz(_pencere_id(g))
+    return {"tamam": True}
+
+
+@rota("POST", "/api/kapaniyor")
+def _kapaniyor(m, p, q, g):
+    if SUNUCU.pencereler:
+        SUNUCU.pencereler.kapandi(_pencere_id(g))
+    return {"tamam": True}
+
+
+@rota("POST", "/api/klasoru-ac")
+def _klasoru_ac(m, p, q, g):
+    try:
+        sistem.klasor_ac(SUNUCU.veri_klasoru)
+    except OSError as h:
+        raise Hata(f"Klasör açılamadı: {h}") from None
+    return {"tamam": True}
+
+
+@rota("POST", "/api/kisayol")
+def _kisayol(m, p, q, g):
+    try:
+        return {"kisayollar": sistem.kisayol_olustur()}
+    except (OSError, subprocess.SubprocessError) as h:
+        raise Hata(f"Kısayol oluşturulamadı: {h}") from None
+
+
+def _pencere_id(g):
+    pid = g.get("pencere") if isinstance(g, dict) else None
+    if not isinstance(pid, str) or not 0 < len(pid) <= 64:
+        raise Hata("Geçersiz pencere.")
+    return pid
 
 
 @rota("GET", "/api/ozet")
@@ -180,8 +229,65 @@ def _zaman():
 
 class SUNUCU:
     uygulama = None
+    veri_klasoru = None
     yedek_klasoru = None
     izinli_hostlar = set()
+    pencereler = None  # masaüstü kipinde açık pencereleri izler
+
+
+class Pencereler:
+    """Açık uygulama pencerelerini izler; hepsi kapanınca programı kapatır.
+
+    Her pencere 15 saniyede bir nabız gönderir (simge durumundaki pencerelerde
+    tarayıcı bunu dakikada bire indirebilir). Kapanan pencere haber verir;
+    sayfa yenilenirse aynı kimlikle birkaç saniye içinde yeniden nabız gelir.
+    """
+
+    ZAMAN_ASIMI = 150    # bu kadar saniye ses vermeyen pencere kapanmış sayılır
+    YENILEME_PAYI = 5    # kapanış haberinden sonra yeniden bağlanma süresi
+    ILK_BEKLEME = 180    # hiç pencere bağlanmazsa bu süre sonunda kapan
+
+    def __init__(self, kapat):
+        self._kapat = kapat
+        self._kilit = threading.Lock()
+        self._son = {}
+        self._baslangic = time.monotonic()
+        self._goruldu = False
+        self._bitti = False
+        threading.Thread(target=self._bekci, daemon=True).start()
+
+    def nabiz(self, pid):
+        with self._kilit:
+            self._son[pid] = time.monotonic()
+            self._goruldu = True
+
+    def kapandi(self, pid):
+        with self._kilit:
+            self._son.pop(pid, None)
+        threading.Timer(self.YENILEME_PAYI, self._kontrol).start()
+
+    def _kontrol(self):
+        with self._kilit:
+            simdi = time.monotonic()
+            self._son = {k: v for k, v in self._son.items() if simdi - v < self.ZAMAN_ASIMI}
+            bos = not self._son and (self._goruldu or
+                                     simdi - self._baslangic > self.ILK_BEKLEME)
+            if not bos or self._bitti:
+                return
+            self._bitti = True
+        self._kapat()
+
+    def _bekci(self):
+        onceki = time.monotonic()
+        while not self._bitti:
+            time.sleep(10)
+            simdi = time.monotonic()
+            if simdi - onceki > 40:
+                # Bilgisayar uykudan uyandı: pencerelere yeniden ses verme fırsatı tanı.
+                with self._kilit:
+                    self._son = {k: simdi for k in self._son}
+            onceki = simdi
+            self._kontrol()
 
 
 GUVENLIK_BASLIKLARI = {
@@ -305,32 +411,43 @@ class Isleyici(BaseHTTPRequestHandler):
         self._gonder(200, hedef.read_bytes(), tur)
 
 
-def baslat(port=8765, veri_klasoru=None, tarayici=True, deneme=10):
-    veri = Path(veri_klasoru) if veri_klasoru else KOK / "veri"
+def sunucu_kur(port=8765, veri_klasoru=None, deneme=10):
+    """Veritabanını açar ve 127.0.0.1'de boş bir portta sunucuyu hazırlar."""
+    veri = Path(veri_klasoru) if veri_klasoru else sistem.veri_klasoru()
     veri.mkdir(parents=True, exist_ok=True)
+    SUNUCU.veri_klasoru = veri
     SUNUCU.uygulama = Muhasebe(veri / "defter.db")
     SUNUCU.yedek_klasoru = veri / "yedekler"
     try:
         SUNUCU.uygulama.gunluk_yedek(SUNUCU.yedek_klasoru)
     except OSError as h:
         print(f"Uyarı: günlük yedek alınamadı ({h}).", file=sys.stderr)
-
-    sunucu = None
     for p in range(port, port + deneme):
         try:
             sunucu = ThreadingHTTPServer(("127.0.0.1", p), Isleyici)
             break
         except OSError:
             continue
-    if sunucu is None:
-        sys.exit(f"{port}-{port + deneme - 1} aralığında boş port bulunamadı.")
+    else:
+        SUNUCU.uygulama.kapat()
+        raise OSError(f"{port}-{port + deneme - 1} aralığında boş port bulunamadı.")
+    sunucu.daemon_threads = True
     port = sunucu.server_address[1]
     SUNUCU.izinli_hostlar = {f"127.0.0.1:{port}", f"localhost:{port}"}
-    adres = f"http://127.0.0.1:{port}/"
+    return sunucu
+
+
+def baslat(port=8765, veri_klasoru=None, tarayici=True):
+    """Konsol kipi: sunucu Ctrl+C'ye kadar çalışır."""
+    try:
+        sunucu = sunucu_kur(port, veri_klasoru)
+    except OSError as h:
+        sys.exit(str(h))
+    adres = f"http://127.0.0.1:{sunucu.server_address[1]}/"
     print("─" * 52)
     print("  Defter · Ön Muhasebe çalışıyor")
     print(f"  Adres : {adres}")
-    print(f"  Veri  : {veri / 'defter.db'}")
+    print(f"  Veri  : {SUNUCU.veri_klasoru / 'defter.db'}")
     print("  Kapatmak için bu pencerede Ctrl+C'ye basın.")
     print("─" * 52)
     if tarayici:
@@ -347,9 +464,10 @@ def baslat(port=8765, veri_klasoru=None, tarayici=True, deneme=10):
 def main():
     mimetypes.add_type("text/javascript", ".js")
     mimetypes.add_type("image/svg+xml", ".svg")
+    mimetypes.add_type("application/manifest+json", ".webmanifest")
     a = argparse.ArgumentParser(description="Defter · yerel ön muhasebe")
     a.add_argument("--port", type=int, default=8765)
-    a.add_argument("--veri", help="Veri klasörü (varsayılan: ./veri)")
+    a.add_argument("--veri", help="Veri klasörü (varsayılan: kullanıcı uygulama klasörü)")
     a.add_argument("--tarayici-acma", action="store_true",
                    help="Tarayıcıyı kendiliğinden açma")
     g = a.parse_args()

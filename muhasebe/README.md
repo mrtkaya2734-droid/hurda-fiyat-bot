@@ -11,19 +11,30 @@ notu yazılır (varsayılan: "KDV Kanunu 17/4-g maddesi gereğince KDV'den
 istisnadır.", Ayarlar'dan değiştirilebilir). Nakliye gibi KDV'li hizmetler
 aynı faturada %20 ile yer alabilir.
 
-## Başlatma
+## Kurulum ve açma
 
-Yalnızca **Python 3.8 veya üstü** gerekir; başka kurulum yok.
+Defter, adres çubuğu ve sekmesi olmayan **kendi penceresinde** açılan bir
+masaüstü uygulamasıdır. Görev çubuğunda kendi simgesi olur; pencereyi
+kapatınca program da kapanır. Program zaten açıkken tekrar açarsanız yeni bir
+kopya başlamaz, yeni bir pencere açılır. Pencere için bilgisayardaki Microsoft
+Edge ya da Google Chrome kullanılır (Windows 10/11'de Edge hazır gelir); ikisi
+de yoksa varsayılan tarayıcıda açılır.
 
-- **Windows:** `Baslat.bat` dosyasına çift tıklayın.
-- **macOS / Linux:** `baslat.command` dosyasına çift tıklayın ya da terminalde
-  `python3 sunucu.py` yazın.
+**A) Defter.exe (Python gerekmez, Windows):**
+GitHub'da **Actions → "Defter Windows uygulaması" → son başarılı çalışma →
+Artifacts → Defter-Windows** dosyasını indirin, zip'ten çıkan `Defter.exe`'yi
+istediğiniz klasöre koyup çift tıklayın. Açılınca Ayarlar → **Masaüstü ve Başlat
+menüsü kısayolu oluştur** düğmesine basın. İlk açılışta Windows SmartScreen
+"tanınmayan uygulama" uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
 
-Program tarayıcıda `http://127.0.0.1:8765/` adresini kendiliğinden açar. Açık
-kalan siyah pencereyi kapatınca program da kapanır. Port doluysa sıradaki boş
-port kullanılır.
+**B) Python ile (Windows, macOS, Linux):** Python 3.8 veya üstü yeterlidir.
+- Windows: `Baslat.bat` ya da `defter.pyw` dosyasına çift tıklayın (konsol
+  penceresi açılmaz). Sorun giderirken `Konsolda_Baslat.bat` kullanın.
+- macOS / Linux: `baslat.command` dosyasına çift tıklayın ya da
+  `python3 masaustu.py` yazın.
 
-Seçenekler: `--port 9000`, `--veri D:\Defter` (veri klasörü), `--tarayici-acma`.
+Gelişmiş: `python sunucu.py` programı konsolda, normal tarayıcıda açar
+(`--port`, `--veri <klasör>`, `--tarayici-acma`).
 
 ## Neler var
 
@@ -44,8 +55,12 @@ sıfırlayın.
 
 ## Veriler ve yedek
 
-- Tüm veriler `veri/defter.db` dosyasındadır (SQLite). Bu klasör git'e girmez.
-- Her açılışta `veri/yedekler/` klasörüne günlük kopya alınır (son 30 gün).
+- Tüm veriler kullanıcı klasöründe tutulur; program güncellense ya da taşınsa
+  da kaybolmaz: Windows'ta `%LOCALAPPDATA%\Defter`, macOS'ta
+  `~/Library/Application Support/Defter`, Linux'ta `~/.local/share/defter`.
+  Ayarlar → Uygulama → **Klasörü aç** ile açabilirsiniz. (Önceki sürümle
+  `muhasebe/veri/defter.db` oluşmuşsa o kullanılmaya devam eder.)
+- Her açılışta `yedekler/` klasörüne günlük kopya alınır (son 30 gün).
   Geri yükleme ve sıfırlamadan önce de otomatik kopya alınır.
 - Ayarlar → **Yedek indir** ile tüm verileri tek bir `.json` dosyası olarak
   alıp USB bellekte saklayabilir, başka bilgisayarda **Yedekten geri yükle**
@@ -68,11 +83,19 @@ gerekir.
 
 ```
 muhasebe/
+  masaustu.py        Masaüstü başlatıcı (pencere, tek kopya, kapanınca çıkış)
+  defter.pyw         Windows'ta konsolsuz açılış
+  sistem.py          Klasörler, uygulama penceresi, kısayol
+  defter.spec        PyInstaller tarifi (Defter.exe)
   sunucu.py          HTTP sunucusu ve API rotaları (standart kütüphane)
   veritabani.py      Şema, doğrulama, hesaplar, raporlar, örnek veri
   arayuz/            Tek sayfalık arayüz (HTML, CSS, JS; dış bağımlılık yok)
   testler/           python -m unittest discover -s testler
 ```
+
+Defter.exe'yi elle derlemek için (Windows'ta): `pip install pyinstaller` ve
+`pyinstaller defter.spec` → `dist/Defter.exe`. `Defter.exe --kontrol` programın
+açılıp yanıt verdiğini dener.
 
 Tutarlar veritabanında kuruş cinsinden tam sayı olarak tutulur; yuvarlama yarım
 yukarıdır.

@@ -432,11 +432,15 @@ async function sayfaPanel() {
         <p style="margin-top:14px;font-size:12.5px;color:var(--metin-3)">Örnek veriler hayalidir. Denedikten sonra Ayarlar → Verileri sıfırla ile temizleyebilirsiniz.</p>
       </div>
       <div class="adimlar">
+        ${SISTEM.kisayol && !localStorage.getItem('defter-kisayol') ? h`<button class="adim" type="button" id="kisayol-adim" style="text-align:left;font:inherit;cursor:pointer"><span class="no">${ikon('yildiz')}</span><span>Masaüstüne kısayol ekleyin<small>Defter'i masaüstündeki simgesine çift tıklayarak açın</small></span></button>` : ''}
         <a class="adim" href="#/ayarlar"><span class="no">1</span><span>Firma bilgilerinizi girin<small>Faturalarda görünecek unvan, adres ve vergi bilgileri</small></span></a>
         <a class="adim" href="#/kasa"><span class="no">2</span><span>Kasa ve banka açılış bakiyeleri<small>Bugünkü nakit ve banka bakiyelerinizi yazın</small></span></a>
         <a class="adim" href="#/cariler"><span class="no">3</span><span>Cari hesaplarınızı ekleyin<small>Müşteriler, tedarikçiler ve açılış bakiyeleri</small></span></a>
         <a class="adim" href="#/faturalar/yeni/satis"><span class="no">4</span><span>İlk faturanızı kesin<small>Satış ya da alış faturası</small></span></a>
       </div></div>`);
+    $('#kisayol-adim')?.addEventListener('click', async (e) => {
+      if (await kisayolOlustur(e.currentTarget)) e.currentTarget.remove();
+    });
     $('#ornek-yukle').addEventListener('click', async (e) => {
       e.currentTarget.disabled = true;
       try {
@@ -1439,10 +1443,18 @@ async function sayfaAyarlar() {
       <div class="kart" style="box-shadow:none"><table class="tablo siki"><thead><tr><th>Kategori</th><th>Tür</th><th class="sag">Kullanım</th><th class="sag">Toplam</th></tr></thead>
         <tbody>${kategoriler.map((k) => h`<tr class="tiklanir" data-kat="${k.id}"><td>${k.ad}${k.arsiv ? h` <span class="etiket-hap yalin">Arşiv</span>` : ''}</td><td class="dar"><span class="etiket-hap ${k.tur === 'gelir' ? 'yesil' : ''}">${k.tur === 'gelir' ? 'Gelir' : 'Gider'}</span></td><td class="sag dar">${k.kullanim}</td><td class="sag dar">${para(k.toplam)}</td></tr>`)}</tbody></table></div></section>
 
+    <section class="ayar-bolum"><div><h2>Uygulama</h2><p>Defter ${SISTEM.surum ? `sürüm ${SISTEM.surum}` : ''}. ${SISTEM.masaustu ? 'Pencereyi kapattığınızda program da kapanır.' : ''}</p></div>
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+        ${SISTEM.veri_klasoru ? h`<div class="alan" style="width:100%"><span class="etiket">Veri klasörü</span>
+          <div style="display:flex;gap:8px"><input class="girdi" readonly value="${SISTEM.veri_klasoru}" aria-label="Veri klasörü"><button class="dugme" id="klasor-ac" type="button">${ikon('arsiv')} Klasörü aç</button></div>
+          <span class="yardim">defter.db dosyası ve günlük yedekler (yedekler klasörü) buradadır.</span></div>` : ''}
+        ${SISTEM.kisayol ? h`<button class="dugme" id="kisayol" type="button">${ikon('yildiz')} Masaüstü ve Başlat menüsü kısayolu oluştur</button>` : ''}
+      </div></section>
+
     <section class="ayar-bolum"><div><h2>Görünüm</h2><p>Açık, koyu ya da bilgisayarınızın ayarı.</p></div>
       <div><div class="sekmeler" id="tema-sec">${[['sistem', 'Sistem'], ['acik', 'Açık'], ['koyu', 'Koyu']].map(([k, a]) => h`<button data-k="${k}" class="${tema === k ? 'secili' : ''}">${a}</button>`)}</div></div></section>
 
-    <section class="ayar-bolum"><div><h2>Yedekleme</h2><p>Program her açılışta günlük bir kopya alır (veri/yedekler klasörü, son 30 gün). Ayrıca elle yedek alıp başka bir yere saklayabilirsiniz.</p></div>
+    <section class="ayar-bolum"><div><h2>Yedekleme</h2><p>Program her açılışta günlük bir kopya alır (veri klasöründeki yedekler klasörü, son 30 gün). Ayrıca elle yedek alıp başka bir yere saklayabilirsiniz.</p></div>
       <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <a class="dugme" href="/api/yedek" download>${ikon('indir')} Yedek indir (.json)</a>
@@ -1468,6 +1480,10 @@ async function sayfaAyarlar() {
       firmaAdiGuncelle();
     } catch (err) { bildir(err.message, 'hata'); }
   });
+  $('#klasor-ac')?.addEventListener('click', async () => {
+    try { await api('klasoru-ac', { yontem: 'POST', govde: {} }); } catch (err) { bildir(err.message, 'hata'); }
+  });
+  $('#kisayol')?.addEventListener('click', (e) => kisayolOlustur(e.currentTarget));
   formKaydet('#firma-form');
   formKaydet('#fatura-form');
   $$('[data-kat-yeni]').forEach((b) => b.addEventListener('click', async () => { if (await kategoriModal(null, b.dataset.katYeni)) yenile(); }));
@@ -1587,7 +1603,41 @@ async function firmaAdiGuncelle() {
   } catch { /* sunucu kapalıysa sessiz geç */ }
 }
 
-function baslat() {
+let SISTEM = { masaustu: false, kisayol: false, veri_klasoru: '', surum: '' };
+
+/** Masaüstü kipinde pencerenin açık olduğunu sunucuya bildirir; tüm pencereler kapanınca program kapanır. */
+function nabizBaslat() {
+  let id = sessionStorage.getItem('defter-pencere');
+  if (!id) {
+    id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)).slice(0, 40);
+    sessionStorage.setItem('defter-pencere', id);
+  }
+  const govde = JSON.stringify({ pencere: id });
+  const gonder = () => fetch('/api/nabiz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: govde, keepalive: true }).catch(() => {});
+  gonder();
+  setInterval(gonder, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) gonder(); });
+  window.addEventListener('pagehide', () => navigator.sendBeacon('/api/kapaniyor', new Blob([govde], { type: 'application/json' })));
+}
+
+async function kisayolOlustur(dugme) {
+  if (dugme) dugme.disabled = true;
+  try {
+    await api('kisayol', { yontem: 'POST', govde: {} });
+    bildir('Masaüstüne ve Başlat menüsüne Defter kısayolu eklendi.');
+    localStorage.setItem('defter-kisayol', '1');
+    return true;
+  } catch (err) {
+    bildir(err.message, 'hata');
+    return false;
+  } finally {
+    if (dugme) dugme.disabled = false;
+  }
+}
+
+async function baslat() {
+  try { SISTEM = await api('sistem'); } catch { /* eski sunucu */ }
+  if (SISTEM.masaustu) nabizBaslat();
   ciz($('#menu'), MENU.map(([k, ad, ik]) => k === 'grup'
     ? h`<div class="grup">${ad}</div>`
     : h`<a href="#/${k}" data-menu="${k}">${ikon(ik)}<span>${ad}</span></a>`));
