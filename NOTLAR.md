@@ -508,3 +508,20 @@ Sonuç (yerelde; işlev testi 26/26, CSP ihlali / JS hatası yok):
   (PR #53 LME/tasarım da bu sürümde doğrulandı.)
 - **Geri dönüş noktası:** `5b21994` (main).
 - Bu tur: 4-5-6 ve düşük maddeler.
+
+- 4. iş (orta): Oturum imza anahtarı (ADMIN_SESSION_SECRET) ve bildirim özel
+  anahtarı (VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY) ortam değişkeninden okunabilir;
+  tanımlıysa data.json'a hiç yazılmaz (yedeklerde/indirmede yer almaz).
+  Tanımlı değilse eski davranış sürer (geriye dönük uyumlu).
+- 5. iş (orta): Oku–değiştir–yaz aralığı tek yeniden-girişli kilitle (RLock)
+  korunur; otomatik yazıcılar (fiyat turu, bildirim, abonelik, elle fiyat)
+  birbirinin değişikliğini silmez. Bildirim gönderimi kilidi yalnızca kısa
+  süre, taze veriyi okuyarak tutar (fiyatları bloklamaz/ezmez).
+- 6. iş (düşük): CSP anahtarı (nonce) artık yalnızca kendi betiklerimizdeki
+  yer tutucuya yazılır; sayfaya sonradan sokulan betik anahtar alamaz.
+- Düşük: Çolakoğlu ana sayfası TLS doğrulamalı çekilir; yalnızca sertifikası
+  satıcı tarafından bozuk olan yedek API alt alan adında doğrulama kapalı.
+- Beklet: Tailwind dış sunucudan (cdn.tailwindcss.com) geliyor; statikten
+  sunmak derleme adımı gerektirir ve tüm stili bozma riski taşır (ayrı iş).
+- Doğrulama: eşzamanlılık testi (30 yazma, hiç kayıp yok), CSP enjeksiyon,
+  Çolakoğlu TLS, tam işlev testi 26/26.

@@ -2148,6 +2148,7 @@ def firma_verisini_cek(
     return firma_sonucunu_isle(fonksiyon())
 
 
+@storage_module.kilitli
 def firma_sonucunu_isle(
     sonuc
 ):
@@ -3972,7 +3973,15 @@ def _push_endpoint_gecerli(endpoint: str) -> bool:
     )
 
 
+@storage_module.kilitli
 def push_vapid_anahtari(data):
+    # Tercih: ortam değişkeni (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY). Tanımlıysa
+    # özel anahtar data.json'a hiç yazılmaz (yedeklerde/indirmede yer almaz).
+    env_pub = os.getenv("VAPID_PUBLIC_KEY", "").strip()
+    env_priv = os.getenv("VAPID_PRIVATE_KEY", "").strip()
+    if env_pub and env_priv:
+        return {"public": env_pub, "private": env_priv}
+
     push = data.setdefault("push", {})
 
     if not push.get("vapid"):
@@ -4126,10 +4135,24 @@ def push_alarmlarini_kontrol():
 
     for endpoint in gecersiz:
         abonelikler.pop(endpoint, None)
-        degisti = True
 
-    if degisti:
-        save_data(data)
+    if not degisti and not gecersiz:
+        return
+
+    # Yazma: gönderim uzun sürebildiği için veri kilidi SADECE burada ve kısa
+    # süre tutulur. Taze veri yeniden okunur; yalnızca bizim dokunduğumuz
+    # bildirim alanları uygulanır. Böylece bu arada kaydedilen fiyatlar ya da
+    # yeni abonelikler ezilmez.
+    with storage_module.VERI_KILIDI:
+        taze = load_data()
+        taze_ab = taze.setdefault("push", {}).setdefault("abonelikler", {})
+        for endpoint, kayit in abonelikler.items():
+            if endpoint in taze_ab:
+                taze_ab[endpoint]["alarmlar"] = kayit.get("alarmlar", [])
+                taze_ab[endpoint]["hata"] = kayit.get("hata", 0)
+        for endpoint in gecersiz:
+            taze_ab.pop(endpoint, None)
+        save_data(taze)
 
 
 def gunluk_ozet_gonder():
@@ -4212,35 +4235,35 @@ async def push_subscribe(request: Request):
     ):
         raise HTTPException(status_code=400, detail="Geçersiz abonelik.")
 
-    data = load_data()
-    push_vapid_anahtari(data)
-    push = data.setdefault("push", {})
-    abonelikler = push.setdefault("abonelikler", {})
+    # Oku–değiştir–yaz tek kilit altında (eşzamanlı yazmalar birbirini ezmesin).
+    with storage_module.VERI_KILIDI:
+        data = load_data()
+        push_vapid_anahtari(data)
+        push = data.setdefault("push", {})
+        abonelikler = push.setdefault("abonelikler", {})
 
-    if endpoint not in abonelikler and len(abonelikler) >= PUSH_MAX_ABONE:
-        raise HTTPException(status_code=503, detail="Abonelik sınırı doldu.")
+        if endpoint not in abonelikler and len(abonelikler) >= PUSH_MAX_ABONE:
+            raise HTTPException(status_code=503, detail="Abonelik sınırı doldu.")
 
-    onceki = abonelikler.get(endpoint, {})
-    gunluk = govde.get("daily")
-    abonelikler[endpoint] = {
-        "ozet": bool(gunluk) if gunluk is not None else bool(onceki.get("ozet")),
-        "subscription": {
-            "endpoint": endpoint,
-            "keys": {"p256dh": p256dh, "auth": auth},
-        },
-        "alarmlar": push_alarmlarini_temizle(
-            govde.get("alarms"), onceki.get("alarmlar")
-        ),
-        "olusturma": onceki.get("olusturma") or now_istanbul_string(),
-        "guncelleme": now_istanbul_string(),
-    }
+        onceki = abonelikler.get(endpoint, {})
+        gunluk = govde.get("daily")
+        abonelikler[endpoint] = {
+            "ozet": bool(gunluk) if gunluk is not None else bool(onceki.get("ozet")),
+            "subscription": {
+                "endpoint": endpoint,
+                "keys": {"p256dh": p256dh, "auth": auth},
+            },
+            "alarmlar": push_alarmlarini_temizle(
+                govde.get("alarms"), onceki.get("alarmlar")
+            ),
+            "olusturma": onceki.get("olusturma") or now_istanbul_string(),
+            "guncelleme": now_istanbul_string(),
+        }
 
-    save_data(data)
+        save_data(data)
+        alarm_sayisi = len(abonelikler[endpoint]["alarmlar"])
 
-    return {
-        "status": "ok",
-        "alarm_sayisi": len(abonelikler[endpoint]["alarmlar"]),
-    }
+    return {"status": "ok", "alarm_sayisi": alarm_sayisi}
 
 
 @app.post("/push/unsubscribe")
@@ -4250,11 +4273,12 @@ async def push_unsubscribe(request: Request):
     except Exception:
         raise HTTPException(status_code=400, detail="Geçersiz istek.")
 
-    data = load_data()
-    abonelikler = (data.get("push") or {}).get("abonelikler") or {}
+    with storage_module.VERI_KILIDI:
+        data = load_data()
+        abonelikler = (data.get("push") or {}).get("abonelikler") or {}
 
-    if abonelikler.pop(endpoint, None) is not None:
-        save_data(data)
+        if abonelikler.pop(endpoint, None) is not None:
+            save_data(data)
 
     return {"status": "ok"}
 
@@ -4547,7 +4571,7 @@ def admin_data_backups(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Veri Yedekleri</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<script nonce="__CSP_NONCE__" src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-100 min-h-screen p-4">
 <div class="max-w-3xl mx-auto space-y-4">
@@ -4800,7 +4824,7 @@ self.addEventListener("notificationclick", function(event) {
 
 
 ADMIN_TEMA_BASI = """
-<script data-tema-enjekte>
+<script nonce="__CSP_NONCE__" data-tema-enjekte>
 try { if (localStorage.getItem("hurdaTema") !== "light") { document.documentElement.classList.add("dark"); } } catch (e) { document.documentElement.classList.add("dark"); }
 </script>
 <style data-tema-enjekte>
@@ -4846,7 +4870,7 @@ html.dark #temaDugmesi { background: #111a2e; border-color: #24324d; }
 
 ADMIN_TEMA_SONU = """
 <button type="button" id="temaDugmesi" aria-label="Karanlık / aydınlık tema" data-tema-enjekte>🌙</button>
-<script data-tema-enjekte>
+<script nonce="__CSP_NONCE__" data-tema-enjekte>
 (function() {
     var d = document.getElementById("temaDugmesi");
     function ikon() { d.textContent = document.documentElement.classList.contains("dark") ? "☀️" : "🌙"; }
@@ -4953,7 +4977,9 @@ CSP_HTML = (
     "form-action 'self'"
 )
 
-_SCRIPT_ETIKETI = re.compile(r"<script\b(?![^>]*\bnonce=)", re.IGNORECASE)
+# Kendi betik etiketlerimiz bu yer tutucuyu taşır; yanıt üretilirken her yanıta
+# özel gerçek anahtarla değiştirilir. Araya sokulan betikler bunu taşımaz.
+NONCE_YER_TUTUCU = "__CSP_NONCE__"
 
 # Sitenin kendi sayfasının kullandığı veri servisleri.
 VERI_YOLLARI = ("/prices", "/history", "/compare", "/today-changes", "/currency", "/lme", "/push/")
@@ -5057,12 +5083,14 @@ async def guvenlik_katmani(request: Request, call_next):
     cevap = await call_next(request)
 
     if "text/html" in cevap.headers.get("content-type", "") and yontem != "HEAD":
-        # Sayfadaki her <script> etiketine bu yanıta özel anahtarı ekle.
+        # Anahtar (nonce) yalnızca kendi betiklerimizdeki __CSP_NONCE__ yer
+        # tutucusuna yazılır; sayfaya sonradan sokulan bir <script> yer
+        # tutucuyu taşımadığı için anahtar alamaz ve CSP tarafından engellenir.
         nonce = secrets.token_urlsafe(16)
         govde = b"".join([parca async for parca in cevap.body_iterator])
-        metin = _SCRIPT_ETIKETI.sub(
-            lambda m: f'{m.group(0)} nonce="{nonce}"',
-            govde.decode("utf-8", errors="replace"),
+        metin = (
+            govde.decode("utf-8", errors="replace")
+            .replace(NONCE_YER_TUTUCU, nonce)
         ).encode("utf-8")
         yeni = Response(content=metin, status_code=cevap.status_code)
         # Tüm başlıklar (birden fazla Set-Cookie dahil) korunur; uzunluk yenilenir.
@@ -5095,7 +5123,7 @@ def _admin_sayfa(baslik, icerik):
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         "<meta name='robots' content='noindex,nofollow'>"
         f"<title>{esc(baslik)}</title>"
-        "<script src='https://cdn.tailwindcss.com'></script></head>"
+        "<script nonce='__CSP_NONCE__' src='https://cdn.tailwindcss.com'></script></head>"
         "<body class='min-h-screen bg-slate-100 flex items-center justify-center p-4'>"
         "<div class='w-full max-w-sm bg-white rounded-3xl shadow-lg border border-slate-200 p-6'>"
         f"<h1 class='text-xl font-black text-slate-900 mb-1'>{esc(baslik)}</h1>"
@@ -5297,7 +5325,7 @@ def admin_degisim_tani(
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
         "<meta name='robots' content='noindex,nofollow'>"
         "<title>Değişim Tanılama</title>"
-        "<script src='https://cdn.tailwindcss.com'></script></head>"
+        "<script nonce='__CSP_NONCE__' src='https://cdn.tailwindcss.com'></script></head>"
         "<body class='bg-slate-100 p-3 sm:p-5 text-slate-900'>"
         "<div class='max-w-7xl mx-auto'>"
         "<div class='flex flex-wrap items-center justify-between gap-3 mb-4'>"
@@ -5400,7 +5428,7 @@ content="width=device-width, initial-scale=1.0"
 
 <title>Yeni Kaynak</title>
 
-<script src="https://cdn.tailwindcss.com"></script>
+<script nonce="__CSP_NONCE__" src="https://cdn.tailwindcss.com"></script>
 
 </head>
 
@@ -5933,7 +5961,7 @@ content="width=device-width, initial-scale=1.0"
 
 <title>Kaynak Düzenle</title>
 
-<script src="https://cdn.tailwindcss.com"></script>
+<script nonce="__CSP_NONCE__" src="https://cdn.tailwindcss.com"></script>
 
 </head>
 
@@ -7849,7 +7877,7 @@ content="width=device-width, initial-scale=1.0"
 
 <title>Hurda Fiyatları - Admin</title>
 
-<script src="https://cdn.tailwindcss.com"></script>
+<script nonce="__CSP_NONCE__" src="https://cdn.tailwindcss.com"></script>
 
 <style>
 
@@ -8783,7 +8811,7 @@ Ana sayfada masaüstünde hesaplama aracının altında 3, fiyat geçmişinin al
 
 </div>
 
-<script>
+<script nonce="__CSP_NONCE__">
 
 (function() {{
     var sekmeler = document.querySelectorAll("#adminTabs [data-tab]");
@@ -8815,7 +8843,7 @@ Ana sayfada masaüstünde hesaplama aracının altında 3, fiyat geçmişinin al
 
 </script>
 
-<script>
+<script nonce="__CSP_NONCE__">
 
 function historyPanelAlign() {{
     const panel = document.getElementById("historySidePanel");
@@ -9227,16 +9255,16 @@ content="Güncel hurda ve demir çelik fiyatları."
 <meta name="twitter:title" content="Hurda Fiyatları - Güncel Piyasa Takip">
 <meta name="twitter:description" content="Fabrika hurda alım fiyatları, LME ve döviz verileri tek ekranda.">
 <meta name="twitter:image" content="https://cdn-icons-png.flaticon.com/512/2954/2954884.png">
-<script>
+<script nonce="__CSP_NONCE__">
 try { if (localStorage.getItem("hurdaTema") !== "light") { document.documentElement.classList.add("dark"); } } catch (e) { document.documentElement.classList.add("dark"); }
 </script>
 <link rel="canonical" href="__BASE_URL__/">
 <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2954/2954884.png">
-<script type="application/ld+json">
+<script nonce="__CSP_NONCE__" type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"Hurda Fiyatları","url":"__BASE_URL__/","inLanguage":"tr-TR","description":"Fabrika hurda alım fiyatları, LME ve döviz verileri."}
 </script>
 
-<script src="https://cdn.tailwindcss.com"></script>
+<script nonce="__CSP_NONCE__" src="https://cdn.tailwindcss.com"></script>
 
 <style>
 
@@ -12240,7 +12268,7 @@ Firma ve kalem seçip <strong>Grafiği Göster</strong> butonuna bas.
 
 </div>
 
-<script>
+<script nonce="__CSP_NONCE__">
 
 function escapeHtml(value) {
 
@@ -14574,7 +14602,7 @@ setInterval(
 
 </script>
 
-<script>
+<script nonce="__CSP_NONCE__">
 
 function bosReklamAlanlariniGizle() {
 
@@ -14614,7 +14642,7 @@ bosReklamAlanlariniGizle();
 
 </script>
 
-<script>
+<script nonce="__CSP_NONCE__">
 
 if (
     "serviceWorker"
@@ -14647,7 +14675,7 @@ if (
 
 </script>
 
-<script>
+<script nonce="__CSP_NONCE__">
 (function() {
     function temaUygula(koyu) {
         document.documentElement.classList.toggle("dark", koyu);
