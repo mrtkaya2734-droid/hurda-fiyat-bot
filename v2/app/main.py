@@ -3292,6 +3292,71 @@ def colakoglu_kaynagini_duzelt():
     save_data(data)
 
 
+SILVAN_GERI_ALMA_BAYRAGI = "silvan_bimel_geri_alma_20261203"
+
+
+def silvan_bimel_geri_almasini_uygula():
+    """
+    Tek seferlik veri düzeltmesi (çekme mantığına dokunmaz).
+
+    03.12.2026 11:11'de Bimel'de yayınlanan Silvan listesi (DKP 20.360, +10)
+    doğru çekildi; Bimel bu listeyi sonradan geri aldı ve sayfa yeniden
+    25.11.2026 listesini (DKP 20.350) gösteriyor. Bot, kayıtlı tarihten eski
+    listeyi (doğru olarak) kabul etmediği için site geri alınmış fiyatta kaldı.
+
+    Bu adım Silvan'ı Bimel'in güncel listesine eşitler: DKP 20.350, liste
+    tarihi 25.11.2026 ve 03.12'de eklenen tek geçmiş kaydı (DKP 20.360) silinir.
+    Yalnızca veri tam olarak beklenen durumdaysa uygulanır; değilse (örneğin
+    Silvan bu arada yeni liste yayınladıysa) hiçbir şey değiştirilmez.
+    """
+    if storage_module._supabase_enabled() and not storage_module._SUPABASE_DATA_SYNCED:
+        print("SILVAN GERİ ALMA: Supabase senkronu tamam değil, sonraki açılışta denenecek.")
+        return
+
+    with storage_module.VERI_KILIDI:
+        data = load_data()
+
+        if data.get(SILVAN_GERI_ALMA_BAYRAGI):
+            return
+
+        firma = (data.get("firms") or {}).get("silvan") or {}
+        kalemler = (data.get("prices") or {}).get("silvan") or {}
+        dkp = kalemler.get("DKP") or {}
+        history = data.get("history") or []
+
+        def geri_alinan_kayit_mi(h):
+            return (
+                str(h.get("firma_id", "")).strip().casefold() == "silvan"
+                and h.get("kalem") == "DKP"
+                and h.get("fiyat") == 20360
+                and str(h.get("fiyat_tarihi") or "")[:10] == "2026-12-03"
+            )
+
+        beklenen = (
+            str(firma.get("kaynak_fiyat_tarihi") or "")[:10] == "2026-12-03"
+            and dkp.get("otomatik_fiyat") == 20360
+            and dkp.get("manuel_fiyat") is None
+            and any(geri_alinan_kayit_mi(h) for h in history)
+        )
+
+        if not beklenen:
+            print("SILVAN GERİ ALMA: veri beklenen durumda değil, dokunulmadı.")
+            data[SILVAN_GERI_ALMA_BAYRAGI] = {"zaman": now_istanbul_string(), "uygulandi": False}
+            save_data(data)
+            return
+
+        dkp["otomatik_fiyat"] = 20350
+        for bilgi in kalemler.values():
+            if isinstance(bilgi, dict) and str(bilgi.get("fiyat_tarihi") or "")[:10] == "2026-12-03":
+                bilgi["fiyat_tarihi"] = "2026-11-25"
+        firma["kaynak_fiyat_tarihi"] = "2026-11-25"
+        data["history"] = [h for h in history if not geri_alinan_kayit_mi(h)]
+
+        data[SILVAN_GERI_ALMA_BAYRAGI] = {"zaman": now_istanbul_string(), "uygulandi": True}
+        save_data(data)
+        print("SILVAN GERİ ALMA: Silvan Bimel'in 25.11.2026 listesine eşitlendi (DKP 20.350).")
+
+
 # Otomatik fiyat çekimi aktiftir.
 # AUTO_UPDATE_ENABLED=0 verilirse tamamen kapatılabilir.
 # Mevcut manuel fiyatlar fiyat_kaydet() tarafından korunur.
@@ -3325,6 +3390,7 @@ async def lifespan(app):
     kaynak_migrasyonunu_uygula()
     colakoglu_kaynagini_duzelt()
     veri_bakimi_uygula()
+    silvan_bimel_geri_almasini_uygula()
     yedek_temizligi_uygula()
     admin_sifre_uyarisi()
 
