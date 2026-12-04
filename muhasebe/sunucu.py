@@ -2,7 +2,7 @@
 
 Masaüstü uygulaması olarak açmak için: defter.pyw (bkz. masaustu.py).
 Konsolda çalıştırma:  python sunucu.py   (tarayıcıda açılır, Ctrl+C ile kapanır)
-Seçenekler:  --port 8765  --veri <klasör>  --tarayici-acma
+Seçenekler:  --port 27430  --veri <klasör>  --tarayici-acma
 
 Yalnızca bu bilgisayardan (127.0.0.1) erişilebilir. Ek kurulum gerekmez:
 Python 3.8+ standart kütüphanesi yeterlidir.
@@ -12,7 +12,10 @@ import argparse
 import datetime as dt
 import json
 import mimetypes
+import os
 import re
+import secrets
+import socket
 import subprocess
 import sys
 import threading
@@ -48,7 +51,7 @@ BASIT = "(cariler|hesaplar|kategoriler|urunler)"
 
 @rota("GET", "/api/sistem")
 def _sistem(m, p, q, g):
-    return {"uygulama": "defter", "surum": sistem.SURUM, "isletim": sistem.isletim(),
+    return {"uygulama": "defter", "surum": sistem.SURUM, "kimlik": SUNUCU.kimlik, "isletim": sistem.isletim(),
             "masaustu": SUNUCU.pencereler is not None,
             "veri_klasoru": str(SUNUCU.veri_klasoru),
             "kisayol": sistem.isletim() == "windows"}
@@ -232,6 +235,7 @@ class SUNUCU:
     veri_klasoru = None
     yedek_klasoru = None
     izinli_hostlar = set()
+    kimlik = secrets.token_hex(16)  # bu çalışmaya özel; başka programla karışmasın diye
     pencereler = None  # masaüstü kipinde açık pencereleri izler
 
 
@@ -411,7 +415,49 @@ class Isleyici(BaseHTTPRequestHandler):
         self._gonder(200, hedef.read_bytes(), tur)
 
 
-def sunucu_kur(port=8765, veri_klasoru=None, deneme=10):
+VARSAYILAN_PORT = 27430  # yaygın geliştirme portlarıyla (8000, 8080, 8765…) çakışmasın
+
+
+class Sunucu(ThreadingHTTPServer):
+    """Portu başka bir programla paylaşmayan sunucu.
+
+    Python'un HTTP sunucusu SO_REUSEADDR kullanır; Windows'ta bu, başka bir
+    programın dinlediği porta da "başarıyla" bağlanmaya izin verir ve tarayıcı
+    o programı açar. Windows'ta bunun yerine portu tek başına alırız.
+    """
+    daemon_threads = True
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        elif self.allow_reuse_address:
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.socket.bind(self.server_address)
+        self.server_address = self.socket.getsockname()
+        self.server_name, self.server_port = "127.0.0.1", self.server_address[1]
+
+
+def _port_bizim_mi(sunucu):
+    """127.0.0.1:port'a gelen bağlantının gerçekten bu sunucuya ulaştığını doğrular."""
+    dinleyen = sunucu.socket
+    dinleyen.settimeout(1.0)
+    try:
+        with socket.create_connection(("127.0.0.1", sunucu.server_address[1]), timeout=1.0) as c:
+            beklenen = c.getsockname()[1]
+            for _ in range(5):
+                baglanti, uzak = dinleyen.accept()
+                baglanti.close()
+                if uzak[1] == beklenen:
+                    return True
+    except OSError:
+        pass
+    finally:
+        dinleyen.settimeout(None)
+    return False
+
+
+def sunucu_kur(port=VARSAYILAN_PORT, veri_klasoru=None, deneme=10):
     """Veritabanını açar ve 127.0.0.1'de boş bir portta sunucuyu hazırlar."""
     veri = Path(veri_klasoru) if veri_klasoru else sistem.veri_klasoru()
     veri.mkdir(parents=True, exist_ok=True)
@@ -422,22 +468,25 @@ def sunucu_kur(port=8765, veri_klasoru=None, deneme=10):
         SUNUCU.uygulama.gunluk_yedek(SUNUCU.yedek_klasoru)
     except OSError as h:
         print(f"Uyarı: günlük yedek alınamadı ({h}).", file=sys.stderr)
-    for p in range(port, port + deneme):
+    sunucu = None
+    for p in list(range(port, port + deneme)) + [0]:  # en son: işletim sisteminin seçtiği boş port
         try:
-            sunucu = ThreadingHTTPServer(("127.0.0.1", p), Isleyici)
-            break
+            aday = Sunucu(("127.0.0.1", p), Isleyici)
         except OSError:
             continue
-    else:
+        if _port_bizim_mi(aday):
+            sunucu = aday
+            break
+        aday.server_close()
+    if sunucu is None:
         SUNUCU.uygulama.kapat()
-        raise OSError(f"{port}-{port + deneme - 1} aralığında boş port bulunamadı.")
-    sunucu.daemon_threads = True
+        raise OSError("Boş bir port bulunamadı.")
     port = sunucu.server_address[1]
     SUNUCU.izinli_hostlar = {f"127.0.0.1:{port}", f"localhost:{port}"}
     return sunucu
 
 
-def baslat(port=8765, veri_klasoru=None, tarayici=True):
+def baslat(port=VARSAYILAN_PORT, veri_klasoru=None, tarayici=True):
     """Konsol kipi: sunucu Ctrl+C'ye kadar çalışır."""
     try:
         sunucu = sunucu_kur(port, veri_klasoru)
@@ -466,7 +515,7 @@ def main():
     mimetypes.add_type("image/svg+xml", ".svg")
     mimetypes.add_type("application/manifest+json", ".webmanifest")
     a = argparse.ArgumentParser(description="Defter · yerel ön muhasebe")
-    a.add_argument("--port", type=int, default=8765)
+    a.add_argument("--port", type=int, default=VARSAYILAN_PORT)
     a.add_argument("--veri", help="Veri klasörü (varsayılan: kullanıcı uygulama klasörü)")
     a.add_argument("--tarayici-acma", action="store_true",
                    help="Tarayıcıyı kendiliğinden açma")

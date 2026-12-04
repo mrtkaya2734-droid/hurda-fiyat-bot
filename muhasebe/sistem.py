@@ -12,7 +12,7 @@ DONDURULMUS = getattr(sys, "frozen", False)  # PyInstaller ile derlenmiş .exe m
 KAYNAK = Path(__file__).resolve().parent
 KOK = Path(getattr(sys, "_MEIPASS", KAYNAK))  # arayüz dosyalarının bulunduğu yer
 ARAYUZ = KOK / "arayuz"
-SURUM = "1.1.0"
+SURUM = "1.1.1"
 PENCERESIZ = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
 
 

@@ -13,6 +13,7 @@ Seçenekler: --veri <klasör>, --pencere-acma (test için), --kontrol (kendini d
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 import traceback
@@ -21,23 +22,43 @@ from pathlib import Path
 
 import sistem
 
-PORT = 8765
 DENEME = 10
+KAYIT = "calisiyor.json"  # çalışan kopyanın portu ve kimliği (veri klasöründe)
 
 
 def _calisan_defter(veri):
-    """Aynı veri klasörüyle çalışan bir Defter varsa adresini döndürür."""
-    for port in range(PORT, PORT + DENEME):
-        adres = f"http://127.0.0.1:{port}/"
-        try:
-            with urllib.request.urlopen(adres + "api/sistem", timeout=0.4) as y:
-                bilgi = json.loads(y.read().decode("utf-8"))
-        except (OSError, ValueError):
-            continue
-        if bilgi.get("uygulama") == "defter" and \
-                Path(bilgi.get("veri_klasoru", "")) == Path(veri):
-            return adres
+    """Aynı veri klasörüyle çalışan bir Defter varsa adresini döndürür.
+
+    Başka programların portlarını yoklamaz: yalnızca Defter'in kendi yazdığı
+    kayıttaki porta sorar ve yanıt veren sunucunun kimliği tutuyorsa onu kullanır.
+    """
+    try:
+        kayit = json.loads((Path(veri) / KAYIT).read_text("utf-8"))
+        adres = f"http://127.0.0.1:{int(kayit['port'])}/"
+        with urllib.request.urlopen(adres + "api/sistem", timeout=1.5) as y:
+            bilgi = json.loads(y.read().decode("utf-8"))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if bilgi.get("uygulama") == "defter" and bilgi.get("kimlik") == kayit.get("kimlik"):
+        return adres
     return None
+
+
+def _kayit_yaz(veri, port, kimlik):
+    try:
+        (Path(veri) / KAYIT).write_text(
+            json.dumps({"port": port, "kimlik": kimlik, "pid": os.getpid()}), "utf-8")
+    except OSError:
+        pass
+
+
+def _kayit_sil(veri, kimlik):
+    yol = Path(veri) / KAYIT
+    try:
+        if json.loads(yol.read_text("utf-8")).get("kimlik") == kimlik:
+            yol.unlink()
+    except (OSError, ValueError):
+        pass
 
 
 def _gunluk(veri, metin):
@@ -56,7 +77,7 @@ def kontrol():
     cikti = Path(tempfile.gettempdir()) / "defter-kontrol.txt"
     try:
         with tempfile.TemporaryDirectory() as gecici:
-            s = sunucu.sunucu_kur(PORT + 50, gecici)
+            s = sunucu.sunucu_kur(sunucu.VARSAYILAN_PORT + 50, gecici)
             threading.Thread(target=s.serve_forever, daemon=True).start()
             adres = f"http://127.0.0.1:{s.server_address[1]}/"
             with urllib.request.urlopen(adres + "api/sistem", timeout=5) as y:
@@ -72,6 +93,7 @@ def kontrol():
                 assert json.loads(y.read())["tamam"]
             with urllib.request.urlopen(adres + "api/ozet", timeout=10) as y:
                 ozet = json.loads(y.read())
+            assert bilgi["kimlik"] == sunucu.SUNUCU.kimlik, "port başka bir programda"
             assert bilgi["uygulama"] == "defter" and "Defter" in sayfa and not ozet["bos"]
             s.shutdown()
             s.server_close()
@@ -103,13 +125,14 @@ def main(argv=None):
 
     import sunucu
     try:
-        s = sunucu.sunucu_kur(PORT, veri, DENEME)
+        s = sunucu.sunucu_kur(sunucu.VARSAYILAN_PORT, veri, DENEME)
     except Exception as h:  # noqa: BLE001
         _gunluk(veri, traceback.format_exc())
         sistem.uyari("Defter açılamadı", f"Program başlatılamadı:\n\n{h}")
         return 1
     sunucu.SUNUCU.pencereler = sunucu.Pencereler(s.shutdown)
     adres = f"http://127.0.0.1:{s.server_address[1]}/"
+    _kayit_yaz(veri, s.server_address[1], sunucu.SUNUCU.kimlik)
     print(f"Defter çalışıyor: {adres}  (veri: {veri})")
     if not g.pencere_acma:
         sistem.pencere_ac(adres, profil)
@@ -120,6 +143,7 @@ def main(argv=None):
     except Exception:  # noqa: BLE001
         _gunluk(veri, traceback.format_exc())
     finally:
+        _kayit_sil(veri, sunucu.SUNUCU.kimlik)
         s.server_close()
         sunucu.SUNUCU.uygulama.kapat()
     return 0
