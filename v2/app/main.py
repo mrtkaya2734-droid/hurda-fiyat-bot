@@ -3619,12 +3619,26 @@ app.mount(
 
 DOVIZ_CACHE = {}
 DOVIZ_SON_CEKME = None
-DOVIZ_CACHE_SANIYE = 120
+DOVIZ_CACHE_SANIYE = 60
 
 
 DOVIZ_HATA_ZAMANI = None
 DOVIZ_HATA_BEKLEME_SANIYE = 60
 _KUR_KAYNAK_SOGUMA = {}
+
+# Truncgil verisi bundan eskiyse kullanılmaz (Yahoo dakikalık).
+TRUNCGIL_TAZE_SANIYE = 300
+# Truncgil orta kuru Yahoo'dan bu orandan fazla saparsa kullanılmaz.
+TRUNCGIL_YAHOO_FARK = 0.01
+
+
+def _kur_yasi_saniye(tarih):
+    """'YYYY-AA-GG SS:DD:ss' (İstanbul saati) biçimindeki kur zamanının yaşı."""
+    try:
+        zaman = datetime.strptime(str(tarih or "")[:19], "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+    return int((now_istanbul().replace(tzinfo=None) - zaman).total_seconds())
 
 
 def _tcmb_kurlari_cek():
@@ -3864,30 +3878,54 @@ def _doviz_kurlarini_cek(force=False):
     bulunan = {}
     kaynaklar = []
 
-    # 0) En güncel kaynaklar: Truncgil (USD, EUR, gram altın), sonra Yahoo.
-    # Çöken kaynak 5 dk boyunca atlanır; her istek zaman aşımı beklemez.
+    # 0) Ana kaynak Yahoo (dakikalık piyasa kuru). Truncgil serbest piyasa
+    # alış/satışını ve gram altını verir ama zaman zaman kesik, boş ya da
+    # dakikalarca eski yanıt dönüyor; yalnızca verisi tazeyse ve Yahoo'yla
+    # uyumluysa kullanılır. Çöken kaynak 5 dk boyunca atlanır.
     def _sogumada(ad):
         return time.time() < _KUR_KAYNAK_SOGUMA.get(ad, 0)
 
+    yahoo = {}
+    if not _sogumada("Yahoo"):
+        yahoo = _yahoo_kurlari_cek()
+        if not yahoo:
+            _KUR_KAYNAK_SOGUMA["Yahoo"] = time.time() + 300
+
+    truncgil = {}
     if not _sogumada("Truncgil"):
         try:
-            gelen = _truncgil_kurlari_cek()
-            if not gelen:
+            truncgil = _truncgil_kurlari_cek()
+            if not truncgil:
                 raise ValueError("geçerli kur yok")
-            bulunan.update(gelen)
-            kaynaklar.append("Truncgil")
         except Exception as e:
+            truncgil = {}
             _KUR_KAYNAK_SOGUMA["Truncgil"] = time.time() + 300
             print(f"DÖVİZ KUR HATASI (Truncgil): {type(e).__name__}: {e}")
 
-    if not all(k in bulunan for k in ("USD", "EUR")) and not _sogumada("Yahoo"):
-        gelen = _yahoo_kurlari_cek()
-        yeni = {k: v for k, v in gelen.items() if k not in bulunan}
-        bulunan.update(yeni)
-        if yeni:
-            kaynaklar.append("Yahoo Finance")
+    truncgil_yas = _kur_yasi_saniye(next(iter(truncgil.values()), {}).get("tarih"))
+    truncgil_taze = truncgil_yas is not None and truncgil_yas <= TRUNCGIL_TAZE_SANIYE
+    if truncgil and not truncgil_taze:
+        print(f"DÖVİZ: Truncgil verisi eski ({truncgil_yas} sn), kullanılmadı.")
+
+    for kod in ("USD", "EUR"):
+        t, y = truncgil.get(kod), yahoo.get(kod)
+        uyumlu = y is None or (t and abs(t["kur"] - y["kur"]) <= y["kur"] * TRUNCGIL_YAHOO_FARK)
+        if t and truncgil_taze and uyumlu:
+            bulunan[kod] = t
+            kaynak = "Truncgil"
+        elif y:
+            bulunan[kod] = y
+            kaynak = "Yahoo Finance"
+            if t and truncgil_taze:
+                print(f"DÖVİZ: Truncgil {kod} Yahoo'dan çok farklı ({t['kur']} / {y['kur']}), kullanılmadı.")
         else:
-            _KUR_KAYNAK_SOGUMA["Yahoo"] = time.time() + 300
+            continue
+        if kaynak not in kaynaklar:
+            kaynaklar.append(kaynak)
+
+    # Gram altın: Truncgil tazeyse ondan, değilse aşağıda ons fiyatından hesaplanır.
+    if truncgil.get("ALTIN") and truncgil_taze:
+        bulunan["ALTIN"] = truncgil["ALTIN"]
 
     # 1) Frankfurter: yalnızca eksik kalan kurlar için denenir.
     for kod in ("USD", "EUR"):
@@ -14693,9 +14731,10 @@ function yalnizcaGorunurken(fn) {
     };
 }
 
+// Kur kaynağı dakikalık; sunucu önbelleği 60 sn (en fazla ~2 dk gecikme).
 setInterval(
     yalnizcaGorunurken(dovizleriGetir),
-    600000
+    60000
 );
 
 
