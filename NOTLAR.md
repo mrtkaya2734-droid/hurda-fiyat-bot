@@ -525,3 +525,47 @@ Sonuç (yerelde; işlev testi 26/26, CSP ihlali / JS hatası yok):
   sunmak derleme adımı gerektirir ve tüm stili bozma riski taşır (ayrı iş).
 - Doğrulama: eşzamanlılık testi (30 yazma, hiç kayıp yok), CSP enjeksiyon,
   Çolakoğlu TLS, tam işlev testi 26/26.
+
+## 2026-12-21 — Veri kontrolü: kaynaklarla karşılaştırma ve Truncgil (geri dönüş noktası)
+
+- **Geri dönüş noktası:** `8fa7014` (main).
+- Canlı site (21.12 15:05 turu) her firmanın kaynağıyla karşılaştırıldı.
+  Scraper'lar bu ortamda doğrudan kaynaklara karşı çalıştırıldı.
+  - Birebir aynı (fiyat, tarih, kalem sayısı): Çolakoğlu, Ekinciler, Cansan
+    (Bimel, 19.12), Erdemir, İsdemir, Asil, Kroman (kaynakta "BONUS**",
+    sitede bilinçli olarak "BONUS"), Kardemir, Diler, Silvan, Toş Çelik.
+  - Cansan "Ekstra 11.900" diğer kalemlerden düşük görünüyor ama Bimel'in
+    tablosunda aynen böyle yazıyor (önceki listeler 12.300 / 12.400).
+  - Tarihi eski görünen firmalar (25-26.11) kaynakta da o tarihte; veri
+    doğru, fabrikalar liste yayınlamamış.
+  - LME: Westmetall'in 18.12.2026 resmî fiyatlarıyla 6 metal birebir aynı;
+    TL/Ton hesabı doğru.
+  - Döviz: USD/EUR Yahoo ile aynı; gram altın COMEX'ten hesaplanan değerle
+    ~%0,5 içinde.
+- **Hasçelik (çözüldü).** `hascelik.com` 10.12'den beri her sayfada (robots.txt
+  dahil) Cloudflare bot doğrulaması gösteriyor (403, `cf-mitigated:
+  challenge`). Site sahibinin kasıtlı erişim kontrolü olduğu için aşılmadı.
+  Bimel aynı listeleri yayınlıyor: Bimel'in 25.11 tablosu sitedeki son
+  Hasçelik verisiyle birebir aynıydı; 14.12 (DKP 21.000, BONUS 20.100,
+  EKSTRA 19.600, 1. GRUP 19.100) ve 18.12 (21.000 / 19.950 / 19.450 / 18.950)
+  listeleri de orada. Sitede 25.11 fiyatları kalmıştı (300-400 TL yüksek).
+  - Değişiklik öncesi: kaynak yalnızca `hascelik.com/hurda`; sitede DKP
+    21.250, BONUS 20.350, EKSTRA 19.850, 1. GRUP 19.350, tarih 25.11.
+  - Yeni sıra (Silvan/Cansan/Diler ile aynı altyapı): Hasçelik'in kendi
+    sitesi -> Bimel (`has-celik-hurda-fiyatlari.html`) ve onun bütün yedek
+    yolları -> Hammadde Piyasası (`fabrika/hascelik`, koruma kuralıyla) ->
+    kayıtlı fiyatlar. Fabrika sitesi yeniden açılırsa önce o kullanılır;
+    Bimel'de daha yeni liste varsa o alınır. Kalem adları kayıtlı adlara
+    eşlenir (1.GRUP -> 1. GRUP; Hammadde: Ekstra/Bonus/1. Kalite).
+  - 14.12 listesi geçmişe eklenir (açılış bakımında, kayıt zamanı
+    `2026-12-14 12:00:00`); geri almak için bu kayıtları silmek yeterli.
+  - Denenen senaryolar: gerçek durum (Bimel 18.12), fabrika açık ama eski,
+    fabrika Bimel'den yeni, Bimel kapalı + Hammadde aynı, Bimel kapalı +
+    Hammadde hatalı (reddedildi), hepsi kapalı (kayıtlı korundu). Uçtan uca
+    turda kart 18.12, DKP -250, diğerleri -150; bakım ikinci kez çalışınca
+    kayıt tekrarlanmadı.
+- **Düzeltilen: Truncgil döviz kaynağı.** Yanıt sonda kesik geliyor (geçersiz
+  JSON, ~6,7 KB), bu yüzden site Yahoo yedeğine düşüyor ve kayan yazıda alış
+  = satış görünüyordu. Artık kesik yanıttan yalnızca tam gelen USD, EUR ve
+  GRA kayıtları alınıyor (aynı doğrulamadan geçerek); hiçbiri tam değilse
+  eskisi gibi Yahoo'ya düşülüyor.

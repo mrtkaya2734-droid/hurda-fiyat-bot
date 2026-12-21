@@ -1471,6 +1471,51 @@ def silvan_18_kasim_gecmisini_ekle(data):
     return degisti
 
 
+# Hasçelik'in kendi sitesi 10.12.2026'dan beri bot doğrulaması gösteriyor;
+# bu arada yayınlanan 14.12.2026 listesi geçmişe girmedi. Liste Bimel'de
+# duruyor (sonraki 18.12 listesi oradan çekiliyor). Grafik ve değişimler
+# 25.11'den 18.12'ye atlamasın diye eklenir.
+HASCELIK_14_ARALIK = {
+    "DKP": 21000,
+    "BONUS": 20100,
+    "EKSTRA": 19600,
+    "1. GRUP": 19100,
+}
+
+
+def hascelik_14_aralik_gecmisini_ekle(data):
+    firma = "hascelik"
+    kalemler = (data.get("prices") or {}).get(firma) or {}
+    history = data.setdefault("history", [])
+    degisti = False
+
+    for kalem, fiyat in HASCELIK_14_ARALIK.items():
+        if kalem not in kalemler:
+            continue
+        ayni_kalem = [
+            i for i, h in enumerate(history)
+            if str(h.get("firma_id", "")).strip().casefold() == firma and h.get("kalem") == kalem
+        ]
+        if any(str(history[i].get("fiyat_tarihi", "")).startswith("2026-12-14") for i in ayni_kalem):
+            continue
+        kayit = {
+            "firma_id": firma,
+            "kalem": kalem,
+            "fiyat": fiyat,
+            "fiyat_tarihi": "2026-12-14",
+            "tarih": "2026-12-14 12:00:00",
+        }
+        # Sonradan yazılmış (18.12) kayıt varsa onun önüne, yoksa sona eklenir.
+        sonraki = [i for i in ayni_kalem if str(history[i].get("tarih", "")) > kayit["tarih"]]
+        if sonraki:
+            history.insert(sonraki[0], kayit)
+        else:
+            history.append(kayit)
+        degisti = True
+
+    return degisti
+
+
 def silvan_otomatige_al(data):
     """
     Silvan fiyatları elle girilmişti ama kaynakla aynıydı; kaynak (Bimel)
@@ -1501,6 +1546,7 @@ def veriyi_duzelt(data):
     degisti = colakoglu_yazimlarini_birlestir(data)
     degisti = iskonto_kalemlerini_gizle(data) or degisti
     degisti = silvan_18_kasim_gecmisini_ekle(data) or degisti
+    degisti = hascelik_14_aralik_gecmisini_ekle(data) or degisti
     degisti = silvan_otomatige_al(data) or degisti
 
     prices = data.get("prices", {})
