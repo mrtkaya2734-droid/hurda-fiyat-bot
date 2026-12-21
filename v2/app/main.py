@@ -3712,6 +3712,27 @@ def _kur_kaydi(kod, alis, satis, tur, tarih):
     }
 
 
+def _truncgil_kesik_yaniti_oku(metin):
+    """Kesik Truncgil yanıtından USD, EUR, GRA ve tarihi alır (yalnızca tam kayıtlar)."""
+    veri = {}
+    for anahtar in ("USD", "EUR", "GRA", "gram-altin", "GRAM"):
+        m = re.search(r'"' + re.escape(anahtar) + r'"\s*:\s*(\{[^{}]*\})', metin or "")
+        if not m:
+            continue
+        try:
+            kayit = json.loads(m.group(1))
+        except ValueError:
+            continue
+        if isinstance(kayit, dict):
+            veri[anahtar] = kayit
+    if not veri:
+        return {}
+    m = re.search(r'"Update_Date"\s*:\s*"([^"]*)"', metin or "")
+    if m:
+        veri["Update_Date"] = m.group(1)
+    return veri
+
+
 def _truncgil_kurlari_cek():
     """Truncgil Finans (dakikalık güncellenen serbest piyasa): USD, EUR, gram altın."""
     r = requests.get(
@@ -3720,7 +3741,14 @@ def _truncgil_kurlari_cek():
         timeout=4,
     )
     r.raise_for_status()
-    veri = r.json()
+    try:
+        veri = r.json()
+    except ValueError:
+        # Truncgil yanıtı zaman zaman sonda kesik geliyor (geçersiz JSON).
+        # Gereken kalemler başta olduğu için yalnızca tam gelen kayıtlar alınır.
+        veri = _truncgil_kesik_yaniti_oku(r.text)
+        if not veri:
+            raise
     meta = veri.get("Meta_Data") if isinstance(veri.get("Meta_Data"), dict) else {}
     tarih = str(veri.get("Update_Date") or meta.get("Update_Date") or "")
     govde = veri.get("Rates") if isinstance(veri.get("Rates"), dict) else veri
