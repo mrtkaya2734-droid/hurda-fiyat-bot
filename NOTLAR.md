@@ -569,3 +569,29 @@ Sonuç (yerelde; işlev testi 26/26, CSP ihlali / JS hatası yok):
   = satış görünüyordu. Artık kesik yanıttan yalnızca tam gelen USD, EUR ve
   GRA kayıtları alınıyor (aynı doğrulamadan geçerek); hiçbiri tam değilse
   eskisi gibi Yahoo'ya düşülüyor.
+
+## 2026-12-21 — PR #60 canlıda (main `9320683`); döviz kaynağı ve yenileme (geri dönüş noktası)
+
+- PR #60 canlıda 15:24: Hasçelik 18.12 listesinde (Bimel üzerinden), 14.12
+  geçmişe eklendi (289 -> 293 kayıt), 11 firma kaynağıyla birebir aynı.
+- **Geri dönüş noktası:** `9320683` (main).
+- Sorun: Truncgil aynı gün içinde kesik yanıt, boş yanıt (200, 0 bayt) ve
+  ~10 dk eski veri verdi. Ayrıca sayfa kuru 10 dk'da bir, sunucu 2 dk
+  önbellekle yeniliyordu; ekrandaki kur 12 dk'ya kadar eski kalabiliyordu.
+  Yahoo USD/TRY dakikalık (15:30'da 15:30 kuru).
+- Değişiklik öncesi: sıra Truncgil -> Yahoo -> Frankfurter -> TCMB; gram
+  altın Truncgil, yoksa gold-api ons fiyatından; sayfa yenileme 600 sn,
+  sunucu önbelleği 120 sn.
+- Yeni:
+  - Ana kaynak Yahoo. Truncgil yalnızca verisi 5 dk'dan tazeyse ve orta kuru
+    Yahoo'dan %1'den fazla sapmıyorsa kullanılır (alış/satış ayrı görünür).
+    Eskiyse ya da sapıksa Yahoo; ikisi de yoksa Frankfurter, TCMB.
+  - Gram altın: Truncgil tazeyse ondan, değilse gold-api ons fiyatından.
+  - Sayfa kuru 60 sn'de bir ister, sunucu önbelleği 60 sn (en fazla ~2 dk
+    gecikme). Hız sınırı dakikada 120 veri isteği; etkisi yok.
+- Denenen: Truncgil taze/10 dk eski/bozuk/%3 sapık/Yahoo kapalı ve gerçek
+  kaynaklar; yerel tarayıcıda /currency 0, 60, 120. sn'de istendi, hata yok.
+- Daha canlı ücretsiz kaynak araştırması: Yahoo dakikalık, Truncgil dakikalık
+  (güvenilmez), Frankfurter ve TCMB günlük. Dakikanın altı ücretli API ister.
+  Harem Altın: herkese açık API ya da kullanım izni bulunamadı; fiyatlar
+  satıcının kendi alış/satışı; izinsiz kullanılmadı.
