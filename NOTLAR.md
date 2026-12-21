@@ -542,10 +542,28 @@ Sonuç (yerelde; işlev testi 26/26, CSP ihlali / JS hatası yok):
     TL/Ton hesabı doğru.
   - Döviz: USD/EUR Yahoo ile aynı; gram altın COMEX'ten hesaplanan değerle
     ~%0,5 içinde.
-- **Çekilemeyen: Hasçelik.** `hascelik.com/hurda` 10.12'den beri 403 veriyor
-  (Render'dan ve bu ortamdan). Kartta 25.11 fiyatları "stale" olarak
-  duruyor. Engel bilinçli olabileceği için aşılmaya çalışılmadı; seçenekler:
-  admin panelinden elle fiyat girmek ya da Hasçelik'ten izin/erişim istemek.
+- **Hasçelik (çözüldü).** `hascelik.com` 10.12'den beri her sayfada (robots.txt
+  dahil) Cloudflare bot doğrulaması gösteriyor (403, `cf-mitigated:
+  challenge`). Site sahibinin kasıtlı erişim kontrolü olduğu için aşılmadı.
+  Bimel aynı listeleri yayınlıyor: Bimel'in 25.11 tablosu sitedeki son
+  Hasçelik verisiyle birebir aynıydı; 14.12 (DKP 21.000, BONUS 20.100,
+  EKSTRA 19.600, 1. GRUP 19.100) ve 18.12 (21.000 / 19.950 / 19.450 / 18.950)
+  listeleri de orada. Sitede 25.11 fiyatları kalmıştı (300-400 TL yüksek).
+  - Değişiklik öncesi: kaynak yalnızca `hascelik.com/hurda`; sitede DKP
+    21.250, BONUS 20.350, EKSTRA 19.850, 1. GRUP 19.350, tarih 25.11.
+  - Yeni sıra (Silvan/Cansan/Diler ile aynı altyapı): Hasçelik'in kendi
+    sitesi -> Bimel (`has-celik-hurda-fiyatlari.html`) ve onun bütün yedek
+    yolları -> Hammadde Piyasası (`fabrika/hascelik`, koruma kuralıyla) ->
+    kayıtlı fiyatlar. Fabrika sitesi yeniden açılırsa önce o kullanılır;
+    Bimel'de daha yeni liste varsa o alınır. Kalem adları kayıtlı adlara
+    eşlenir (1.GRUP -> 1. GRUP; Hammadde: Ekstra/Bonus/1. Kalite).
+  - 14.12 listesi geçmişe eklenir (açılış bakımında, kayıt zamanı
+    `2026-12-14 12:00:00`); geri almak için bu kayıtları silmek yeterli.
+  - Denenen senaryolar: gerçek durum (Bimel 18.12), fabrika açık ama eski,
+    fabrika Bimel'den yeni, Bimel kapalı + Hammadde aynı, Bimel kapalı +
+    Hammadde hatalı (reddedildi), hepsi kapalı (kayıtlı korundu). Uçtan uca
+    turda kart 18.12, DKP -250, diğerleri -150; bakım ikinci kez çalışınca
+    kayıt tekrarlanmadı.
 - **Düzeltilen: Truncgil döviz kaynağı.** Yanıt sonda kesik geliyor (geçersiz
   JSON, ~6,7 KB), bu yüzden site Yahoo yedeğine düşüyor ve kayan yazıda alış
   = satış görünüyordu. Artık kesik yanıttan yalnızca tam gelen USD, EUR ve

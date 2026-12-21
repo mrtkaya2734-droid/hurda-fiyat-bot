@@ -41,6 +41,11 @@ SILVAN_BIMEL = "https://www.bimelmetal.com/silvan-steel-hurda-fiyatlari.html"
 CANSAN_BIMEL = "https://www.bimelmetal.com/cansan_hurda_fiyatlari.html"
 DILER_BIMEL = "https://www.bimelmetal.com/diler_demir_celik_hurda_fiyatlari.html"
 SILVAN_HAMMADDE = "https://www.hammaddepiyasasi.com/fabrika/silvan"
+# Hasçelik'in kendi sitesi 10.12.2026'dan beri Cloudflare bot doğrulaması
+# gösteriyor (403). Bimel aynı listeleri yayınlıyor: 25.11 tablosu fabrikanın
+# sitesinden okunanla birebir aynıydı, sonraki 14.12 ve 18.12 listeleri de orada.
+HASCELIK_BIMEL = "https://www.bimelmetal.com/has-celik-hurda-fiyatlari.html"
+HASCELIK_HAMMADDE = "https://www.hammaddepiyasasi.com/fabrika/hascelik"
 
 # Kaynaktaki ad -> sitede kayıtlı ad (aynı kalem iki adla tutulmasın).
 CANSAN_ADLARI = {
@@ -55,6 +60,14 @@ DILER_ADLARI = {
     "1.GRUP": "1. Kalite",
     "2.GRUP": "2. Kalite",
     "3.GRUP": "3. Kalite",
+}
+HASCELIK_ADLARI = {
+    "1.GRUP": "1. GRUP",
+}
+HASCELIK_HAMMADDE_ADLARI = {
+    "Bonus": "BONUS",
+    "Ekstra": "EKSTRA",
+    "1. Kalite": "1. GRUP",
 }
 SILVAN_HAMMADDE_ADLARI = {
     "Ekstra": "EKSTRA OCAKLIK",
@@ -94,6 +107,23 @@ diler_en_dogru = partial(
     firma_id="diler",
 )
 
+# Hasçelik: önce fabrikanın kendi sitesi. Açılmazsa (ya da Bimel'de gerçekten
+# daha yeni liste varsa) Bimel ve onun bütün yedek yolları, en son Hammadde.
+# Bimel ve Hammadde en fazla saatte bir istenir.
+hascelik_en_dogru = partial(
+    bimel.en_dogru,
+    hascelik.cek,
+    partial(bimel.cek, "hascelik", "Hasçelik", HASCELIK_BIMEL, HASCELIK_ADLARI),
+    bimel.saatlik(
+        HASCELIK_HAMMADDE,
+        bimel.adlari_esle(
+            partial(cek_url, "hascelik", "Hasçelik", HASCELIK_HAMMADDE),
+            HASCELIK_HAMMADDE_ADLARI,
+        ),
+    ),
+    firma_id="hascelik",
+)
+
 
 TUMU = [
     ("colakoglu", colakoglu_modul.cek),
@@ -103,7 +133,7 @@ TUMU = [
     ("isdemir", erdemir.isdemir),
     ("asil", asil.cek),
     ("kroman", kroman.cek),
-    ("hascelik", hascelik.cek),
+    ("hascelik", hascelik_en_dogru),
     ("kardemir", kardemir.cek),
     ("diler", diler_en_dogru),
     ("silvan", silvan),
